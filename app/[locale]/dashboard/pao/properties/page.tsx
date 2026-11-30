@@ -18,15 +18,17 @@ import {
   AvailabilityBadge,
 } from "@/components/dashboard/pao/pao-ui";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "@/components/translation-provider";
 
-const FILTERS: { key: "all" | VerificationStatus; label: string }[] = [
-  { key: "all", label: "All" },
-  { key: "pending", label: "Pending" },
-  { key: "verified", label: "Verified" },
-  { key: "needs_correction", label: "Needs fix" },
+const FILTERS: { key: "all" | VerificationStatus; labelKey: string }[] = [
+  { key: "all", labelKey: "all" },
+  { key: "pending", labelKey: "pending" },
+  { key: "verified", labelKey: "verified" },
+  { key: "needs_correction", labelKey: "needsFix" },
 ];
 
 export default function PaoPropertiesPage() {
+  const t = useTranslations();
   const [properties, setProperties] = useState<PaoProperty[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -42,7 +44,7 @@ export default function PaoPropertiesPage() {
       setProperties(Array.isArray(data) ? data : []);
     } catch (error: any) {
       console.error("Error fetching PAO properties:", error);
-      toast.error(error?.message || "Failed to load your properties");
+      toast.error(error?.message || t("dashboard.pao.properties.errors.loadFailed"));
       setFailed(true);
     } finally {
       setLoading(false);
@@ -59,13 +61,13 @@ export default function PaoPropertiesPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">My Properties</h1>
-            <p className="text-gray-600 mt-1">Properties you have acquired for the platform.</p>
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">{t("dashboard.pao.properties.title")}</h1>
+            <p className="text-gray-600 mt-1">{t("dashboard.pao.properties.subtitle")}</p>
           </div>
           <Link href="/dashboard/pao/properties/new">
             <Button className="w-full sm:w-auto h-11 bg-plp-purple hover:bg-plp-purple/90 text-white">
               <Plus className="w-4 h-4 mr-2" />
-              Add Property
+              {t("dashboard.pao.properties.addProperty")}
             </Button>
           </Link>
         </div>
@@ -84,14 +86,14 @@ export default function PaoPropertiesPage() {
                   : "bg-white text-gray-700 border-gray-200 hover:border-plp-purple/40"
               )}
             >
-              {item.label}
+              {t(`dashboard.pao.properties.filters.${item.labelKey}`)}
             </button>
           ))}
         </div>
 
         {failed && !loading ? (
           <PaoErrorState
-            message="We couldn't load your properties."
+            message={t("dashboard.pao.properties.errors.loadFailed")}
             onRetry={() => fetchProperties(filter)}
           />
         ) : loading ? (
@@ -111,18 +113,18 @@ export default function PaoPropertiesPage() {
             <CardContent className="p-0">
               <PaoEmptyState
                 icon={Building2}
-                title={filter === "all" ? "No properties yet" : "Nothing in this filter"}
+                title={filter === "all" ? t("dashboard.pao.properties.noPropertiesYet") : t("dashboard.pao.properties.nothingInFilter")}
                 description={
                   filter === "all"
-                    ? "Add your first property to start earning acquisition bonuses."
-                    : "Try a different filter to see your other properties."
+                    ? t("dashboard.pao.properties.noPropertiesYetDesc")
+                    : t("dashboard.pao.properties.nothingInFilterDesc")
                 }
                 action={
                   filter === "all" ? (
                     <Link href="/dashboard/pao/properties/new">
                       <Button className="h-11 bg-plp-purple hover:bg-plp-purple/90 text-white">
                         <Plus className="w-4 h-4 mr-2" />
-                        Add Property
+                        {t("dashboard.pao.properties.addProperty")}
                       </Button>
                     </Link>
                   ) : undefined
@@ -144,7 +146,7 @@ export default function PaoPropertiesPage() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
                           <h3 className="font-semibold text-gray-900 line-clamp-2">
-                            {property.title || "Untitled property"}
+                            {property.title || t("dashboard.pao.properties.untitledProperty")}
                           </h3>
                           <ChevronRight className="w-4 h-4 text-gray-400 flex-shrink-0 mt-1" />
                         </div>

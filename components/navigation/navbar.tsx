@@ -412,6 +412,15 @@ export function Navbar() {
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                       <Link
+                        href="/auth/signin?type=pao"
+                        className="flex items-center"
+                      >
+                        <Building2 className="w-4 h-4 mr-2" />
+                        {t("nav.pao", "Property Acquisition Officer (PAO)")}
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link
                         href="/auth/signin?type=admin"
                         className="flex items-center"
                       >
@@ -595,6 +604,17 @@ export function Navbar() {
                         <Link href="/auth/signin?type=agent">
                           <MapPin className="w-4 h-4 mr-2" />
                           {t("nav.propertyAgent", "Property Agent")}
+                        </Link>
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start"
+                        asChild
+                        onClick={() => setIsOpen(false)}
+                      >
+                        <Link href="/auth/signin?type=pao">
+                          <Building2 className="w-4 h-4 mr-2" />
+                          {t("nav.pao", "Property Acquisition Officer (PAO)")}
                         </Link>
                       </Button>
                       <Button

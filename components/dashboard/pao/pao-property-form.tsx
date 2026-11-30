@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { Home, Save, UserPlus } from "lucide-react";
 import type { Landlord, PaoProperty, PaoPropertyRequest, PropertyType } from "@/services/types";
+import { useTranslations } from "@/components/translation-provider";
 
 export type PaoPropertyFormValues = {
   landlord_id: string;
@@ -73,17 +74,17 @@ export function propertyToFormValues(property: PaoProperty): PaoPropertyFormValu
 export function buildPropertyPayload(
   values: PaoPropertyFormValues
 ): { payload: PaoPropertyRequest } | { error: string } {
-  if (!values.landlord_id) return { error: "Please choose a landlord." };
-  if (!values.property_type_id) return { error: "Please choose a property type." };
-  if (!values.region.trim()) return { error: "Region is required." };
-  if (!values.city.trim()) return { error: "City is required." };
-  if (!values.location.trim()) return { error: "Location is required." };
+  if (!values.landlord_id) return { error: "dashboard.pao.properties.validation.chooseLandlord" };
+  if (!values.property_type_id) return { error: "dashboard.pao.properties.validation.chooseType" };
+  if (!values.region.trim()) return { error: "dashboard.pao.properties.validation.regionRequired" };
+  if (!values.city.trim()) return { error: "dashboard.pao.properties.validation.cityRequired" };
+  if (!values.location.trim()) return { error: "dashboard.pao.properties.validation.locationRequired" };
 
   const price = parseFloat(values.price);
-  if (!Number.isFinite(price) || price <= 0) return { error: "Please enter a valid price." };
+  if (!Number.isFinite(price) || price <= 0) return { error: "dashboard.pao.properties.validation.priceInvalid" };
 
   if (!values.for_rent && !values.for_purchase) {
-    return { error: "Select at least one of For Rent or For Sale." };
+    return { error: "dashboard.pao.properties.validation.purposeRequired" };
   }
 
   const bedrooms = values.bedrooms.trim() === "" ? null : parseInt(values.bedrooms, 10);
@@ -138,6 +139,7 @@ export function PaoPropertyForm({
   evidenceContent,
   canSubmit = true,
 }: PaoPropertyFormProps) {
+  const t = useTranslations();
   const set = <K extends keyof PaoPropertyFormValues>(key: K, value: PaoPropertyFormValues[K]) =>
     onChange({ ...values, [key]: value });
 
@@ -147,21 +149,21 @@ export function PaoPropertyForm({
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <Home className="w-5 h-5" />
-            Property details
+            {t("dashboard.pao.properties.form.detailsTitle")}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
           {evidenceContent}
           {/* Landlord */}
           <div className="space-y-2">
-            <Label htmlFor="landlord">Landlord *</Label>
+            <Label htmlFor="landlord">{t("dashboard.pao.properties.form.landlord")}</Label>
             {landlords.length === 0 ? (
               <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-                <p className="mb-3">You need to add a landlord before you can add a property.</p>
+                <p className="mb-3">{t("dashboard.pao.properties.form.landlordRequired")}</p>
                 <Link href="/dashboard/pao/landlords/new">
                   <Button type="button" variant="outline" className="h-10">
                     <UserPlus className="w-4 h-4 mr-2" />
-                    Add a landlord
+                    {t("dashboard.pao.properties.form.addLandlord")}
                   </Button>
                 </Link>
               </div>
@@ -172,7 +174,7 @@ export function PaoPropertyForm({
                 disabled={landlordDisabled}
               >
                 <SelectTrigger id="landlord" className="h-11">
-                  <SelectValue placeholder="Choose a landlord" />
+                  <SelectValue placeholder={t("dashboard.pao.properties.form.chooseLandlord")} />
                 </SelectTrigger>
                 <SelectContent>
                   {landlords.map((landlord) => (
@@ -187,10 +189,10 @@ export function PaoPropertyForm({
 
           {/* Property type */}
           <div className="space-y-2">
-            <Label htmlFor="propertyType">Property type *</Label>
+            <Label htmlFor="propertyType">{t("dashboard.pao.properties.form.type")}</Label>
             <Select value={values.property_type_id} onValueChange={(v) => set("property_type_id", v)}>
               <SelectTrigger id="propertyType" className="h-11">
-                <SelectValue placeholder="Choose a property type" />
+                <SelectValue placeholder={t("dashboard.pao.properties.form.chooseType")} />
               </SelectTrigger>
               <SelectContent>
                 {propertyTypes.map((type) => (
@@ -205,7 +207,7 @@ export function PaoPropertyForm({
           {/* Bedrooms / bathrooms */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="bedrooms">Bedrooms</Label>
+              <Label htmlFor="bedrooms">{t("dashboard.pao.properties.form.bedrooms")}</Label>
               <Input
                 id="bedrooms"
                 type="number"
@@ -214,11 +216,11 @@ export function PaoPropertyForm({
                 className="h-11"
                 value={values.bedrooms}
                 onChange={(e) => set("bedrooms", e.target.value)}
-                placeholder="e.g. 3"
+                placeholder={t("dashboard.pao.properties.form.bedroomsPlaceholder")}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="bathrooms">Bathrooms</Label>
+              <Label htmlFor="bathrooms">{t("dashboard.pao.properties.form.bathrooms")}</Label>
               <Input
                 id="bathrooms"
                 type="number"
@@ -227,7 +229,7 @@ export function PaoPropertyForm({
                 className="h-11"
                 value={values.bathrooms}
                 onChange={(e) => set("bathrooms", e.target.value)}
-                placeholder="e.g. 2"
+                placeholder={t("dashboard.pao.properties.form.bathroomsPlaceholder")}
               />
             </div>
           </div>
@@ -235,43 +237,43 @@ export function PaoPropertyForm({
           {/* Region / city */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="region">Region *</Label>
+              <Label htmlFor="region">{t("dashboard.pao.properties.form.region")}</Label>
               <Input
                 id="region"
                 className="h-11"
                 value={values.region}
                 onChange={(e) => set("region", e.target.value)}
-                placeholder="e.g. Littoral"
+                placeholder={t("dashboard.pao.properties.form.regionPlaceholder")}
                 required
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="city">City *</Label>
+              <Label htmlFor="city">{t("dashboard.pao.properties.form.city")}</Label>
               <Input
                 id="city"
                 className="h-11"
                 value={values.city}
                 onChange={(e) => set("city", e.target.value)}
-                placeholder="e.g. Douala"
+                placeholder={t("dashboard.pao.properties.form.cityPlaceholder")}
                 required
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="location">Location / neighbourhood *</Label>
+            <Label htmlFor="location">{t("dashboard.pao.properties.form.location")}</Label>
             <Input
               id="location"
               className="h-11"
               value={values.location}
               onChange={(e) => set("location", e.target.value)}
-              placeholder="e.g. Bonapriso"
+              placeholder={t("dashboard.pao.properties.form.locationPlaceholder")}
               required
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="price">Price (XAF) *</Label>
+            <Label htmlFor="price">{t("dashboard.pao.properties.form.price")}</Label>
             <Input
               id="price"
               type="number"
@@ -287,44 +289,44 @@ export function PaoPropertyForm({
 
           {/* Purpose */}
           <div className="space-y-2">
-            <Label>Listing purpose *</Label>
+            <Label>{t("dashboard.pao.properties.form.purpose")}</Label>
             <div className="flex flex-col sm:flex-row gap-3">
               <label className="flex items-center gap-3 rounded-lg border p-3 flex-1 cursor-pointer min-h-[44px]">
                 <Checkbox
                   checked={values.for_rent}
                   onCheckedChange={(checked) => set("for_rent", checked === true)}
                 />
-                <span className="text-sm font-medium">For Rent</span>
+                <span className="text-sm font-medium">{t("dashboard.pao.properties.form.forRent")}</span>
               </label>
               <label className="flex items-center gap-3 rounded-lg border p-3 flex-1 cursor-pointer min-h-[44px]">
                 <Checkbox
                   checked={values.for_purchase}
                   onCheckedChange={(checked) => set("for_purchase", checked === true)}
                 />
-                <span className="text-sm font-medium">For Sale</span>
+                <span className="text-sm font-medium">{t("dashboard.pao.properties.form.forSale")}</span>
               </label>
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="title">Title</Label>
+            <Label htmlFor="title">{t("dashboard.pao.properties.form.title")}</Label>
             <Input
               id="title"
               className="h-11"
               value={values.title}
               onChange={(e) => set("title", e.target.value)}
-              placeholder="Auto-generated from bedrooms + location if left blank"
+              placeholder={t("dashboard.pao.properties.form.titlePlaceholder")}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="description">Description</Label>
+            <Label htmlFor="description">{t("dashboard.pao.properties.form.description")}</Label>
             <Textarea
               id="description"
               rows={4}
               value={values.description}
               onChange={(e) => set("description", e.target.value)}
-              placeholder="Anything useful about the property (optional)"
+              placeholder={t("dashboard.pao.properties.form.descriptionPlaceholder")}
             />
           </div>
         </CardContent>
@@ -333,7 +335,7 @@ export function PaoPropertyForm({
       <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
         {onCancel ? (
           <Button type="button" variant="outline" className="h-11" onClick={onCancel}>
-            Cancel
+            {t("dashboard.pao.landlordNew.cancel")}
           </Button>
         ) : null}
         <Button

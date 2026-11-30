@@ -214,8 +214,8 @@ export function DashboardLayout({ children, userType }: DashboardLayoutProps) {
                         if (status && status !== 'approved') {
                             const message =
                                 status === 'rejected'
-                                    ? 'Your agent account was rejected. Please contact support for next steps.'
-                                    : 'Your agent account is pending admin approval. Dashboard access is disabled until approval.';
+                                    ? t('dashboard.access.agentRejected')
+                                    : t('dashboard.access.agentPending');
                             setAgentApprovalBlock({ status, message });
                             return;
                         }
@@ -226,7 +226,7 @@ export function DashboardLayout({ children, userType }: DashboardLayoutProps) {
                         if (status && status !== 'active') {
                             setPaoSuspendedBlock({
                                 status,
-                                message: 'Your PAO account is suspended. Please contact your administrator.',
+                                message: t('dashboard.access.paoSuspended'),
                             });
                             return;
                         }
@@ -257,7 +257,7 @@ export function DashboardLayout({ children, userType }: DashboardLayoutProps) {
             case 'customer': return t('dashboard.customer.title');
             case 'owner': return t('dashboard.owner.title');
             case 'agent': return t('dashboard.agent.title');
-            case 'pao': return 'PAO Dashboard';
+            case 'pao': return t('dashboard.pao.title');
             case 'admin': return t('dashboard.admin.title');
             default: return t('nav.dashboard');
         }
@@ -323,7 +323,7 @@ export function DashboardLayout({ children, userType }: DashboardLayoutProps) {
                     <div className="flex items-start gap-3">
                         <AlertCircle className="w-5 h-5 text-amber-600 mt-0.5" />
                         <div>
-                            <h1 className="text-lg font-semibold text-gray-900">Dashboard Locked</h1>
+                            <h1 className="text-lg font-semibold text-gray-900">{t('dashboard.access.lockedTitle')}</h1>
                             <p className="text-sm text-gray-600 mt-1">{blockMessage}</p>
                         </div>
                     </div>

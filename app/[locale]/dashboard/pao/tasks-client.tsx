@@ -36,8 +36,11 @@ import {
   MapPin,
   Plus,
   History,
+  CheckCircle2,
+  Trash2,
 } from "lucide-react";
 import { paoService } from "@/services/paoService";
+import { useTranslations } from "@/components/translation-provider";
 import type {
   Landlord,
   PaoProperty,
@@ -58,12 +61,12 @@ import {
 /** Radix Select can't hold an empty string value, so optional selects use this sentinel. */
 const NONE = "none";
 
-const TASK_TYPES: { value: PaoTaskType; label: string }[] = [
-  { value: "call", label: "📞 Call" },
-  { value: "visit", label: "📍 Visit" },
-  { value: "verify", label: "✅ Verify" },
-  { value: "follow_up", label: "🔁 Follow up" },
-  { value: "other", label: "🗒️ Other" },
+const TASK_TYPES: { value: PaoTaskType; key: string }[] = [
+  { value: "call", key: "call" },
+  { value: "visit", key: "visit" },
+  { value: "verify", key: "verify" },
+  { value: "follow_up", key: "followUp" },
+  { value: "other", key: "other" },
 ];
 
 type TaskFormState = {
@@ -103,11 +106,13 @@ const buildEmptyVisitForm = (): VisitFormState => ({
 });
 
 export default function TasksClient() {
+  const t = useTranslations();
   const searchParams = useSearchParams();
   const shouldAutoOpenVisit = searchParams.get("action") === "record-visit";
 
   const [todayTasks, setTodayTasks] = useState<PaoTask[]>([]);
   const [upcomingTasks, setUpcomingTasks] = useState<PaoTask[]>([]);
+  const [completedTasks, setCompletedTasks] = useState<PaoTask[]>([]);
   const [visits, setVisits] = useState<PaoVisit[]>([]);
   const [landlords, setLandlords] = useState<Landlord[]>([]);
   const [properties, setProperties] = useState<PaoProperty[]>([]);
@@ -116,6 +121,8 @@ export default function TasksClient() {
   const [failed, setFailed] = useState(false);
   const [showUpcoming, setShowUpcoming] = useState(false);
   const [completingIds, setCompletingIds] = useState<number[]>([]);
+  const [taskToDelete, setTaskToDelete] = useState<PaoTask | null>(null);
+  const [deletingTask, setDeletingTask] = useState(false);
 
   const [taskDialogOpen, setTaskDialogOpen] = useState(false);
   const [taskForm, setTaskForm] = useState<TaskFormState>(emptyTaskForm);
@@ -130,9 +137,10 @@ export default function TasksClient() {
     setLoading(true);
     setFailed(false);
     try {
-      const [today, pending, visitList, landlordList, propertyList] = await Promise.all([
+      const [today, pending, completed, visitList, landlordList, propertyList] = await Promise.all([
         paoService.getTasks({ today_only: true, status: "pending" }),
         paoService.getTasks({ status: "pending" }),
+        paoService.getTasks({ status: "completed" }),
         paoService.getVisits().catch(() => [] as PaoVisit[]),
         paoService.getLandlords().catch(() => [] as Landlord[]),
         paoService.getProperties().catch(() => [] as PaoProperty[]),
@@ -144,17 +152,18 @@ export default function TasksClient() {
 
       setTodayTasks(todaySafe);
       setUpcomingTasks(pendingSafe.filter((task) => !todayIds.has(task.id)));
+      setCompletedTasks(Array.isArray(completed) ? completed : []);
       setVisits(Array.isArray(visitList) ? visitList : []);
       setLandlords(Array.isArray(landlordList) ? landlordList : []);
       setProperties(Array.isArray(propertyList) ? propertyList : []);
     } catch (error: any) {
       console.error("Error loading tasks and visits:", error);
-      toast.error(error?.message || "Failed to load your tasks");
+      toast.error(error?.message || t("dashboard.pao.tasks.errors.loadFailed"));
       setFailed(true);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     loadAll();
@@ -190,13 +199,32 @@ export default function TasksClient() {
 
     try {
       await paoService.completeTask(task.id);
-      toast.success("Task completed");
+      setCompletedTasks((prev) => [task, ...prev.filter((item) => item.id !== task.id)]);
+      toast.success(t("dashboard.pao.tasks.completing"));
     } catch (error: any) {
       console.error("Error completing task:", error);
-      toast.error(error?.message || "Failed to complete the task");
+      toast.error(error?.message || t("dashboard.pao.tasks.completeFailed"));
       setter((prev) => [task, ...prev]);
     } finally {
       setCompletingIds((prev) => prev.filter((id) => id !== task.id));
+    }
+  };
+
+  const handleDeleteTask = async () => {
+    if (!taskToDelete || deletingTask) return;
+    const task = taskToDelete;
+    setDeletingTask(true);
+    try {
+      await paoService.deleteTask(task.id);
+      setTodayTasks((prev) => prev.filter((item) => item.id !== task.id));
+      setUpcomingTasks((prev) => prev.filter((item) => item.id !== task.id));
+      setCompletedTasks((prev) => prev.filter((item) => item.id !== task.id));
+      setTaskToDelete(null);
+      toast.success(t("dashboard.pao.tasks.deleteSuccess"));
+    } catch (error: any) {
+      toast.error(error?.message || t("dashboard.pao.tasks.deleteFailed"));
+    } finally {
+      setDeletingTask(false);
     }
   };
 
@@ -205,7 +233,7 @@ export default function TasksClient() {
     if (savingTask) return;
 
     if (!taskForm.title.trim()) {
-      toast.error("Please give the task a title.");
+      toast.error(t("dashboard.pao.tasks.taskDialog.titleRequired"));
       return;
     }
 
@@ -220,13 +248,13 @@ export default function TasksClient() {
     setSavingTask(true);
     try {
       await paoService.createTask(payload);
-      toast.success("Task added");
+      toast.success(t("dashboard.pao.tasks.taskDialog.taskAdded"));
       setTaskForm(emptyTaskForm);
       setTaskDialogOpen(false);
       await refreshTasks();
     } catch (error: any) {
       console.error("Error creating task:", error);
-      toast.error(error?.message || "Failed to add the task");
+      toast.error(error?.message || t("dashboard.pao.tasks.taskDialog.addFailed"));
     } finally {
       setSavingTask(false);
     }
@@ -237,15 +265,15 @@ export default function TasksClient() {
     if (savingVisit) return;
 
     if (!visitForm.visit_date) {
-      toast.error("Please pick the visit date.");
+      toast.error(t("dashboard.pao.tasks.visitDialog.dateRequired"));
       return;
     }
     if (visitForm.mode === "existing" && visitForm.listing_id === NONE) {
-      toast.error("Choose a property, or switch to \"Not listed yet\".");
+      toast.error(t("dashboard.pao.tasks.visitDialog.chooseOrSwitch"));
       return;
     }
     if (visitForm.mode === "unlisted" && !visitForm.property_label.trim()) {
-      toast.error("Please name the property you visited.");
+      toast.error(t("dashboard.pao.tasks.visitDialog.nameRequired"));
       return;
     }
 
@@ -266,31 +294,35 @@ export default function TasksClient() {
     try {
       const created = await paoService.recordVisit(payload);
       setVisits((prev) => [created, ...prev]);
-      toast.success("Visit recorded");
+      toast.success(t("dashboard.pao.tasks.visitDialog.visitRecorded"));
       setVisitForm(buildEmptyVisitForm());
       setVisitPhotos([]);
       setVisitDialogOpen(false);
     } catch (error: any) {
       console.error("Error recording visit:", error);
-      toast.error(error?.message || "Failed to record the visit");
+      toast.error(error?.message || t("dashboard.pao.tasks.visitDialog.recordFailed"));
     } finally {
       setSavingVisit(false);
     }
   };
 
-  const renderTaskRow = (task: PaoTask, isToday: boolean) => (
+  const renderTaskRow = (task: PaoTask, isToday: boolean, isCompleted = false) => (
     <div key={task.id} className="flex items-start gap-3 p-3 rounded-lg border min-h-[56px]">
-      <Checkbox
-        className="mt-1 h-5 w-5"
-        checked={false}
-        disabled={completingIds.includes(task.id)}
-        onCheckedChange={(checked) => {
-          if (checked === true) handleCompleteTask(task, isToday);
-        }}
-        aria-label={`Complete task: ${task.title}`}
-      />
+      {isCompleted ? (
+        <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
+      ) : (
+        <Checkbox
+          className="mt-1 h-5 w-5"
+          checked={false}
+          disabled={completingIds.includes(task.id)}
+          onCheckedChange={(checked) => {
+            if (checked === true) handleCompleteTask(task, isToday);
+          }}
+          aria-label={`${t("dashboard.pao.tasks.markComplete")}: ${task.title}`}
+        />
+      )}
       <div className="min-w-0 flex-1">
-        <p className="font-medium text-gray-900 leading-snug">{task.title}</p>
+        <p className={`font-medium leading-snug ${isCompleted ? "text-gray-500 line-through" : "text-gray-900"}`}>{task.title}</p>
         <div className="flex flex-wrap items-center gap-2 mt-2">
           <TaskTypeBadge type={task.type} />
           {task.due_date ? (
@@ -299,13 +331,16 @@ export default function TasksClient() {
               {formatDate(task.due_date)}
             </span>
           ) : (
-            <span className="text-xs text-gray-400">No due date</span>
+            <span className="text-xs text-gray-400">{t("dashboard.pao.tasks.noDueDate")}</span>
           )}
           {task.landlord?.name ? (
             <span className="text-xs text-gray-500">· {task.landlord.name}</span>
           ) : null}
         </div>
       </div>
+      <Button type="button" variant="ghost" size="icon" className="h-9 w-9 shrink-0 text-gray-500 hover:text-red-600" onClick={() => setTaskToDelete(task)} aria-label={`${t("dashboard.pao.tasks.deleteTask")}: ${task.title}`}>
+        <Trash2 className="h-4 w-4" />
+      </Button>
     </div>
   );
 
@@ -315,8 +350,8 @@ export default function TasksClient() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Tasks &amp; Visits</h1>
-            <p className="text-gray-600 mt-1">Everything on your plate today.</p>
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">{t("dashboard.pao.tasks.title")}</h1>
+            <p className="text-gray-600 mt-1">{t("dashboard.pao.tasks.subtitle")}</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-2">
             <Button
@@ -325,20 +360,20 @@ export default function TasksClient() {
               onClick={() => setTaskDialogOpen(true)}
             >
               <Plus className="w-4 h-4 mr-2" />
-              Add Task
+              {t("dashboard.pao.tasks.addTask")}
             </Button>
             <Button
               className="h-11 bg-plp-purple hover:bg-plp-purple/90 text-white"
               onClick={() => setVisitDialogOpen(true)}
             >
               <MapPin className="w-4 h-4 mr-2" />
-              Record Visit
+              {t("dashboard.pao.tasks.recordVisit")}
             </Button>
           </div>
         </div>
 
         {failed && !loading ? (
-          <PaoErrorState message="We couldn't load your tasks and visits." onRetry={loadAll} />
+          <PaoErrorState message={t("dashboard.pao.tasks.errors.loadFailed")} onRetry={loadAll} />
         ) : null}
 
         {/* Today's tasks */}
@@ -346,7 +381,7 @@ export default function TasksClient() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <ListChecks className="w-5 h-5 text-plp-purple" />
-              Today's Tasks
+              {t("dashboard.pao.tasks.todayTasks")}
               {!loading ? (
                 <Badge variant="secondary" className="ml-1">
                   {todayTasks.length}
@@ -364,8 +399,8 @@ export default function TasksClient() {
             ) : todayTasks.length === 0 ? (
               <PaoEmptyState
                 icon={ListChecks}
-                title="Nothing left for today"
-                description="Add a task or record a visit to keep your day moving."
+                title={t("dashboard.pao.tasks.nothingForToday")}
+                description={t("dashboard.pao.tasks.nothingForTodayDesc")}
               />
             ) : (
               <div className="space-y-3">{todayTasks.map((task) => renderTaskRow(task, true))}</div>
@@ -384,7 +419,7 @@ export default function TasksClient() {
               >
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <CalendarDays className="w-5 h-5 text-gray-500" />
-                  Upcoming
+                  {t("dashboard.pao.tasks.upcoming")}
                   <Badge variant="secondary" className="ml-1">
                     {upcomingTasks.length}
                   </Badge>
@@ -406,12 +441,31 @@ export default function TasksClient() {
           </Card>
         ) : null}
 
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+              {t("dashboard.pao.tasks.completedTasks")}
+              {!loading ? <Badge variant="secondary" className="ml-1">{completedTasks.length}</Badge> : null}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {loading ? (
+              <Skeleton className="h-14 w-full" />
+            ) : completedTasks.length === 0 ? (
+              <PaoEmptyState title={t("dashboard.pao.tasks.noCompletedTasks")} />
+            ) : (
+              <div className="space-y-3">{completedTasks.map((task) => renderTaskRow(task, false, true))}</div>
+            )}
+          </CardContent>
+        </Card>
+
         {/* Past visits */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <History className="w-5 h-5 text-plp-purple" />
-              Past Visits
+              {t("dashboard.pao.tasks.pastVisits")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -424,8 +478,8 @@ export default function TasksClient() {
             ) : visits.length === 0 ? (
               <PaoEmptyState
                 icon={MapPin}
-                title="No visits recorded yet"
-                description="Record a visit right after you leave a property."
+                title={t("dashboard.pao.tasks.noVisitsYet")}
+                description={t("dashboard.pao.tasks.noVisitsYetDesc")}
               />
             ) : (
               <div className="space-y-3">
@@ -468,7 +522,7 @@ export default function TasksClient() {
                               : "border-transparent bg-amber-100 text-amber-800 whitespace-nowrap"
                           }
                         >
-                          {visit.status === "completed" ? "Completed" : "Follow up"}
+                          {visit.status === "completed" ? t("dashboard.pao.tasks.visitStatus.completed") : t("dashboard.pao.tasks.visitStatus.followUp")}
                         </Badge>
                       </div>
                     </div>
@@ -484,13 +538,13 @@ export default function TasksClient() {
       <Dialog open={taskDialogOpen} onOpenChange={setTaskDialogOpen}>
         <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Add Task</DialogTitle>
-            <DialogDescription>Quickly note something you need to do.</DialogDescription>
+            <DialogTitle>{t("dashboard.pao.tasks.taskDialog.title")}</DialogTitle>
+            <DialogDescription>{t("dashboard.pao.tasks.taskDialog.description")}</DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleCreateTask} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="taskType">Type</Label>
+              <Label htmlFor="taskType">{t("dashboard.pao.tasks.taskDialog.typeLabel")}</Label>
               <Select
                 value={taskForm.type}
                 onValueChange={(value) =>
@@ -503,7 +557,7 @@ export default function TasksClient() {
                 <SelectContent>
                   {TASK_TYPES.map((item) => (
                     <SelectItem key={item.value} value={item.value}>
-                      {item.label}
+                      {t(`dashboard.pao.tasks.taskTypes.${item.key}`)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -511,28 +565,28 @@ export default function TasksClient() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="taskTitle">Title *</Label>
+              <Label htmlFor="taskTitle">{t("dashboard.pao.tasks.taskDialog.titleLabel")}</Label>
               <Input
                 id="taskTitle"
                 className="h-11"
                 value={taskForm.title}
                 onChange={(e) => setTaskForm((prev) => ({ ...prev, title: e.target.value }))}
-                placeholder="e.g. Call Mr. Ndi about the Bonapriso flat"
+                placeholder={t("dashboard.pao.tasks.taskDialog.titlePlaceholder")}
                 required
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="taskLandlord">Landlord</Label>
+              <Label htmlFor="taskLandlord">{t("dashboard.pao.tasks.taskDialog.landlordLabel")}</Label>
               <Select
                 value={taskForm.landlord_id}
                 onValueChange={(value) => setTaskForm((prev) => ({ ...prev, landlord_id: value }))}
               >
                 <SelectTrigger id="taskLandlord" className="h-11">
-                  <SelectValue placeholder="Optional" />
+                  <SelectValue placeholder={t("dashboard.pao.tasks.taskDialog.optional")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NONE}>None</SelectItem>
+                  <SelectItem value={NONE}>{t("dashboard.pao.tasks.taskDialog.none")}</SelectItem>
                   {landlords.map((landlord) => (
                     <SelectItem key={landlord.id} value={String(landlord.id)}>
                       {landlord.name}
@@ -543,16 +597,16 @@ export default function TasksClient() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="taskListing">Property</Label>
+              <Label htmlFor="taskListing">{t("dashboard.pao.tasks.taskDialog.propertyLabel")}</Label>
               <Select
                 value={taskForm.listing_id}
                 onValueChange={(value) => setTaskForm((prev) => ({ ...prev, listing_id: value }))}
               >
                 <SelectTrigger id="taskListing" className="h-11">
-                  <SelectValue placeholder="Optional" />
+                  <SelectValue placeholder={t("dashboard.pao.tasks.taskDialog.optional")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NONE}>None</SelectItem>
+                  <SelectItem value={NONE}>{t("dashboard.pao.tasks.taskDialog.none")}</SelectItem>
                   {properties.map((property) => (
                     <SelectItem key={property.id} value={String(property.id)}>
                       {property.title || `Property #${property.id}`}
@@ -563,7 +617,7 @@ export default function TasksClient() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="taskDue">Due date</Label>
+              <Label htmlFor="taskDue">{t("dashboard.pao.tasks.taskDialog.dueDateLabel")}</Label>
               <Input
                 id="taskDue"
                 type="date"
@@ -580,17 +634,34 @@ export default function TasksClient() {
                 className="h-11"
                 onClick={() => setTaskDialogOpen(false)}
               >
-                Cancel
+                {t("dashboard.pao.tasks.taskDialog.cancel")}
               </Button>
               <Button
                 type="submit"
                 className="h-11 bg-plp-purple hover:bg-plp-purple/90 text-white"
                 disabled={savingTask}
               >
-                {savingTask ? "Adding..." : "Add Task"}
+                {savingTask ? t("dashboard.pao.tasks.taskDialog.adding") : t("dashboard.pao.tasks.taskDialog.addTask")}
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={Boolean(taskToDelete)} onOpenChange={(open) => { if (!open && !deletingTask) setTaskToDelete(null); }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t("dashboard.pao.tasks.deleteConfirmTitle")}</DialogTitle>
+            <DialogDescription>{t("dashboard.pao.tasks.deleteConfirmDescription")}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button type="button" variant="outline" disabled={deletingTask} onClick={() => setTaskToDelete(null)}>
+              {t("dashboard.pao.tasks.deleteCancel")}
+            </Button>
+            <Button type="button" variant="destructive" disabled={deletingTask} onClick={handleDeleteTask}>
+              {deletingTask ? t("dashboard.pao.tasks.deleteInProgress") : t("dashboard.pao.tasks.deleteConfirm")}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 
@@ -598,8 +669,8 @@ export default function TasksClient() {
       <Dialog open={visitDialogOpen} onOpenChange={setVisitDialogOpen}>
         <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Record Visit</DialogTitle>
-            <DialogDescription>Log the property you just visited.</DialogDescription>
+            <DialogTitle>{t("dashboard.pao.tasks.visitDialog.title")}</DialogTitle>
+            <DialogDescription>{t("dashboard.pao.tasks.visitDialog.description")}</DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleRecordVisit} className="space-y-4">
@@ -614,7 +685,7 @@ export default function TasksClient() {
                     : "bg-white text-gray-700 border-gray-200"
                 }`}
               >
-                Existing property
+                {t("dashboard.pao.tasks.visitDialog.existingProperty")}
               </button>
               <button
                 type="button"
@@ -625,13 +696,13 @@ export default function TasksClient() {
                     : "bg-white text-gray-700 border-gray-200"
                 }`}
               >
-                Not listed yet
+                {t("dashboard.pao.tasks.visitDialog.notListedYet")}
               </button>
             </div>
 
             {visitForm.mode === "existing" ? (
               <div className="space-y-2">
-                <Label htmlFor="visitListing">Property</Label>
+                <Label htmlFor="visitListing">{t("dashboard.pao.tasks.visitDialog.propertyLabel")}</Label>
                 <Select
                   value={visitForm.listing_id}
                   onValueChange={(value) =>
@@ -639,10 +710,10 @@ export default function TasksClient() {
                   }
                 >
                   <SelectTrigger id="visitListing" className="h-11">
-                    <SelectValue placeholder="Choose one of your properties" />
+                    <SelectValue placeholder={t("dashboard.pao.tasks.visitDialog.chooseProperty")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={NONE}>None</SelectItem>
+                    <SelectItem value={NONE}>{t("dashboard.pao.tasks.taskDialog.none")}</SelectItem>
                     {properties.map((property) => (
                       <SelectItem key={property.id} value={String(property.id)}>
                         {property.title || `Property #${property.id}`}
@@ -653,7 +724,7 @@ export default function TasksClient() {
               </div>
             ) : (
               <div className="space-y-2">
-                <Label htmlFor="propertyLabel">Property name</Label>
+                <Label htmlFor="propertyLabel">{t("dashboard.pao.tasks.visitDialog.propertyNameLabel")}</Label>
                 <Input
                   id="propertyLabel"
                   className="h-11"
@@ -661,22 +732,22 @@ export default function TasksClient() {
                   onChange={(e) =>
                     setVisitForm((prev) => ({ ...prev, property_label: e.target.value }))
                   }
-                  placeholder="e.g. 3-bedroom near Bonamoussadi market"
+                  placeholder={t("dashboard.pao.tasks.visitDialog.propertyNamePlaceholder")}
                 />
               </div>
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="visitLandlord">Landlord</Label>
+              <Label htmlFor="visitLandlord">{t("dashboard.pao.tasks.visitDialog.landlordLabel")}</Label>
               <Select
                 value={visitForm.landlord_id}
                 onValueChange={(value) => setVisitForm((prev) => ({ ...prev, landlord_id: value }))}
               >
                 <SelectTrigger id="visitLandlord" className="h-11">
-                  <SelectValue placeholder="Optional" />
+                  <SelectValue placeholder={t("dashboard.pao.tasks.taskDialog.optional")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NONE}>None</SelectItem>
+                  <SelectItem value={NONE}>{t("dashboard.pao.tasks.taskDialog.none")}</SelectItem>
                   {landlords.map((landlord) => (
                     <SelectItem key={landlord.id} value={String(landlord.id)}>
                       {landlord.name}
@@ -687,7 +758,7 @@ export default function TasksClient() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="visitDate">Date *</Label>
+              <Label htmlFor="visitDate">{t("dashboard.pao.tasks.visitDialog.dateLabel")}</Label>
               <Input
                 id="visitDate"
                 type="date"
@@ -699,7 +770,7 @@ export default function TasksClient() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="visitPhotos">Photos</Label>
+              <Label htmlFor="visitPhotos">{t("dashboard.pao.tasks.visitDialog.photosLabel")}</Label>
               <input
                 id="visitPhotos"
                 type="file"
@@ -710,24 +781,24 @@ export default function TasksClient() {
               />
               {visitPhotos.length > 0 ? (
                 <p className="text-xs text-gray-500">
-                  {visitPhotos.length} photo{visitPhotos.length === 1 ? "" : "s"} selected
+                  {t(`dashboard.pao.tasks.visitDialog.photosSelected_${visitPhotos.length === 1 ? "one" : "other"}`, { count: visitPhotos.length })}
                 </p>
               ) : null}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="visitNotes">Notes</Label>
+              <Label htmlFor="visitNotes">{t("dashboard.pao.tasks.visitDialog.notesLabel")}</Label>
               <Textarea
                 id="visitNotes"
                 rows={3}
                 value={visitForm.notes}
                 onChange={(e) => setVisitForm((prev) => ({ ...prev, notes: e.target.value }))}
-                placeholder="What happened during the visit?"
+                placeholder={t("dashboard.pao.tasks.visitDialog.notesPlaceholder")}
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="visitStatus">Status</Label>
+              <Label htmlFor="visitStatus">{t("dashboard.pao.tasks.visitDialog.statusLabel")}</Label>
               <Select
                 value={visitForm.status}
                 onValueChange={(value) =>
@@ -741,8 +812,8 @@ export default function TasksClient() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="completed">Completed</SelectItem>
-                  <SelectItem value="follow_up_needed">Follow up needed</SelectItem>
+                  <SelectItem value="completed">{t("dashboard.pao.tasks.visitDialog.statusCompleted")}</SelectItem>
+                  <SelectItem value="follow_up_needed">{t("dashboard.pao.tasks.visitDialog.statusFollowUp")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>

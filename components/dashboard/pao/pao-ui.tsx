@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { AlertCircle, Phone, MapPin, ShieldCheck, RefreshCw, CircleDashed } from "lucide-react";
 import type { AvailabilityStatus, PaoTaskType, VerificationStatus } from "@/services/types";
+import { useTranslations } from "@/components/translation-provider";
 
 /**
  * Currency formatting used across every PAO screen. Values coming from the API
@@ -38,50 +39,51 @@ export const todayISO = (): string => {
 
 const VERIFICATION_META: Record<
   VerificationStatus,
-  { label: string; className: string }
+  { key: string; className: string }
 > = {
   verified: {
-    label: "Quality Approved",
+    key: "verified",
     className: "bg-green-100 text-green-800 hover:bg-green-100 border-transparent",
   },
   physically_verified: {
-    label: "Physically Verified",
+    key: "physicallyVerified",
     className: "bg-emerald-100 text-emerald-800 hover:bg-emerald-100 border-transparent",
   },
   advertiser_verified: {
-    label: "Advertiser Verified",
+    key: "advertiserVerified",
     className: "bg-blue-100 text-blue-800 hover:bg-blue-100 border-transparent",
   },
   document_checked: {
-    label: "Document Checked",
+    key: "documentChecked",
     className: "bg-violet-100 text-violet-800 hover:bg-violet-100 border-transparent",
   },
   pending: {
-    label: "Pending verification ⏳",
+    key: "pending",
     className: "bg-amber-100 text-amber-800 hover:bg-amber-100 border-transparent",
   },
   needs_correction: {
-    label: "Needs correction ⚠️",
+    key: "needsCorrection",
     className: "bg-red-100 text-red-800 hover:bg-red-100 border-transparent",
   },
   rejected: {
-    label: "Rejected",
+    key: "rejected",
     className: "bg-gray-100 text-gray-700 hover:bg-gray-100 border-transparent",
   },
 };
 
-const AVAILABILITY_META: Record<AvailabilityStatus, { label: string; className: string }> = {
-  available: { label: "Available", className: "bg-green-100 text-green-800" },
-  availability_pending: { label: "Availability Pending", className: "bg-amber-100 text-amber-800" },
-  rented: { label: "Rented", className: "bg-blue-100 text-blue-800" },
-  sold: { label: "Sold", className: "bg-violet-100 text-violet-800" },
-  unavailable: { label: "Unavailable", className: "bg-gray-100 text-gray-700" },
+const AVAILABILITY_META: Record<AvailabilityStatus, { key: string; className: string }> = {
+  available: { key: "available", className: "bg-green-100 text-green-800" },
+  availability_pending: { key: "availabilityPending", className: "bg-amber-100 text-amber-800" },
+  rented: { key: "rented", className: "bg-blue-100 text-blue-800" },
+  sold: { key: "sold", className: "bg-violet-100 text-violet-800" },
+  unavailable: { key: "unavailable", className: "bg-gray-100 text-gray-700" },
 };
 
 export function AvailabilityBadge({ status }: { status?: AvailabilityStatus | null }) {
+  const t = useTranslations();
   if (!status) return null;
   const meta = AVAILABILITY_META[status] ?? AVAILABILITY_META.availability_pending;
-  return <Badge variant="secondary" className={cn("font-medium whitespace-nowrap border-transparent", meta.className)}>{meta.label}</Badge>;
+  return <Badge variant="secondary" className={cn("font-medium whitespace-nowrap border-transparent", meta.className)}>{t(`dashboard.pao.ui.availabilityStatus.${meta.key}`)}</Badge>;
 }
 
 export function VerificationBadge({
@@ -91,38 +93,41 @@ export function VerificationBadge({
   status?: VerificationStatus | null;
   className?: string;
 }) {
+  const t = useTranslations();
   const meta = VERIFICATION_META[(status ?? "pending") as VerificationStatus] ?? VERIFICATION_META.pending;
   return (
     <Badge variant="secondary" className={cn("font-medium whitespace-nowrap", meta.className, className)}>
-      {meta.label}
+      {t(`dashboard.pao.ui.verificationStatus.${meta.key}`)}
     </Badge>
   );
 }
 
 export const TASK_TYPE_META: Record<PaoTaskType, { label: string; emoji: string; className: string }> = {
-  call: { label: "Call", emoji: "📞", className: "bg-blue-100 text-blue-800" },
-  visit: { label: "Visit", emoji: "📍", className: "bg-purple-100 text-purple-800" },
-  verify: { label: "Verify", emoji: "✅", className: "bg-green-100 text-green-800" },
-  follow_up: { label: "Follow up", emoji: "🔁", className: "bg-amber-100 text-amber-800" },
-  other: { label: "Other", emoji: "🗒️", className: "bg-gray-100 text-gray-700" },
+  call: { label: "call", emoji: "📞", className: "bg-blue-100 text-blue-800" },
+  visit: { label: "visit", emoji: "📍", className: "bg-purple-100 text-purple-800" },
+  verify: { label: "verify", emoji: "✅", className: "bg-green-100 text-green-800" },
+  follow_up: { label: "followUp", emoji: "🔁", className: "bg-amber-100 text-amber-800" },
+  other: { label: "other", emoji: "🗒️", className: "bg-gray-100 text-gray-700" },
 };
 
 export function TaskTypeBadge({ type }: { type: PaoTaskType }) {
+  const t = useTranslations();
   const meta = TASK_TYPE_META[type] ?? TASK_TYPE_META.other;
   return (
     <Badge variant="secondary" className={cn("border-transparent font-medium whitespace-nowrap", meta.className)}>
       <span className="mr-1">{meta.emoji}</span>
-      {meta.label}
+      {t(`dashboard.pao.ui.taskTypes.${meta.label}`)}
     </Badge>
   );
 }
 
 export function ContactVerifiedBadge({ verified }: { verified?: boolean }) {
+  const t = useTranslations();
   if (!verified) return null;
   return (
     <Badge variant="secondary" className="border-transparent bg-green-100 text-green-800 font-medium whitespace-nowrap">
       <ShieldCheck className="w-3 h-3 mr-1" />
-      Contact verified
+      {t("dashboard.pao.ui.contactVerified")}
     </Badge>
   );
 }
@@ -137,6 +142,7 @@ export function PaoErrorState({
   message?: string;
   onRetry: () => void;
 }) {
+  const t = useTranslations();
   return (
     <Card className="border-red-200 bg-red-50">
       <CardContent className="p-6 flex flex-col items-center text-center gap-3">
@@ -144,7 +150,7 @@ export function PaoErrorState({
         <p className="text-sm text-red-800">{message}</p>
         <Button variant="outline" className="h-10" onClick={onRetry}>
           <RefreshCw className="w-4 h-4 mr-2" />
-          Try again
+          {t("dashboard.pao.ui.tryAgain")}
         </Button>
       </CardContent>
     </Card>

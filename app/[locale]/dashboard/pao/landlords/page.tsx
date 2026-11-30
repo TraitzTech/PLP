@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Users, Plus, ChevronRight, Building2, Search } from "lucide-react";
 import { paoService } from "@/services/paoService";
+import { useTranslations } from "@/components/translation-provider";
 import type { Landlord } from "@/services/types";
 import {
   ContactVerifiedBadge,
@@ -19,6 +20,7 @@ import {
 } from "@/components/dashboard/pao/pao-ui";
 
 export default function PaoLandlordsPage() {
+  const t = useTranslations();
   const [landlords, setLandlords] = useState<Landlord[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -32,7 +34,7 @@ export default function PaoLandlordsPage() {
       setLandlords(Array.isArray(data) ? data : []);
     } catch (error: any) {
       console.error("Error fetching landlords:", error);
-      toast.error(error?.message || "Failed to load your landlords");
+      toast.error(error?.message || t("dashboard.pao.landlords.errors.loadFailed"));
       setFailed(true);
     } finally {
       setLoading(false);
@@ -57,13 +59,13 @@ export default function PaoLandlordsPage() {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Landlords</h1>
-            <p className="text-gray-600 mt-1">The property owners you work with.</p>
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">{t("dashboard.pao.landlords.title")}</h1>
+            <p className="text-gray-600 mt-1">{t("dashboard.pao.landlords.subtitle")}</p>
           </div>
           <Link href="/dashboard/pao/landlords/new">
             <Button className="w-full sm:w-auto h-11 bg-plp-purple hover:bg-plp-purple/90 text-white">
               <Plus className="w-4 h-4 mr-2" />
-              Add Landlord
+              {t("dashboard.pao.landlords.addLandlord")}
             </Button>
           </Link>
         </div>
@@ -73,7 +75,7 @@ export default function PaoLandlordsPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <Input
               className="pl-10 h-11"
-              placeholder="Search by name, phone or city"
+              placeholder={t("dashboard.pao.landlords.searchPlaceholder")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -81,7 +83,7 @@ export default function PaoLandlordsPage() {
         ) : null}
 
         {failed && !loading ? (
-          <PaoErrorState message="We couldn't load your landlords." onRetry={fetchLandlords} />
+          <PaoErrorState message={t("dashboard.pao.landlords.errors.loadFailed")} onRetry={fetchLandlords} />
         ) : loading ? (
           <div className="space-y-3">
             {[1, 2, 3, 4].map((i) => (
@@ -98,18 +100,18 @@ export default function PaoLandlordsPage() {
             <CardContent className="p-0">
               <PaoEmptyState
                 icon={Users}
-                title={landlords.length === 0 ? "No landlords yet" : "No matches"}
+                title={landlords.length === 0 ? t("dashboard.pao.landlords.noLandlordsYet") : t("dashboard.pao.landlords.noMatches")}
                 description={
                   landlords.length === 0
-                    ? "Add a landlord first — you'll link properties to them."
-                    : "Try a different search term."
+                    ? t("dashboard.pao.landlords.noLandlordsDesc")
+                    : t("dashboard.pao.landlords.noMatchesDesc")
                 }
                 action={
                   landlords.length === 0 ? (
                     <Link href="/dashboard/pao/landlords/new">
                       <Button className="h-11 bg-plp-purple hover:bg-plp-purple/90 text-white">
                         <Plus className="w-4 h-4 mr-2" />
-                        Add Landlord
+                        {t("dashboard.pao.landlords.addLandlord")}
                       </Button>
                     </Link>
                   ) : undefined
@@ -151,7 +153,7 @@ export default function PaoLandlordsPage() {
                           <span className="flex items-center gap-1 text-sm text-gray-700">
                             <Building2 className="w-3.5 h-3.5" />
                             {landlord.listings_count ?? 0}{" "}
-                            {(landlord.listings_count ?? 0) === 1 ? "property" : "properties"}
+                            {t(`dashboard.pao.landlords.property_${(landlord.listings_count ?? 0) === 1 ? "one" : "other"}`)}
                           </span>
                           <ContactVerifiedBadge verified={landlord.contact_verified} />
                         </div>

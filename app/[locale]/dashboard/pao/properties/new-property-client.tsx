@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
+import { useTranslations } from "@/components/translation-provider";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -30,6 +31,7 @@ function normalizePropertyTypes(response: unknown): PropertyType[] {
 }
 
 export default function NewPropertyClient() {
+  const t = useTranslations();
   const router = useRouter();
   const searchParams = useSearchParams();
   const landlordIdParam = searchParams.get("landlord_id");
@@ -64,12 +66,12 @@ export default function NewPropertyClient() {
       setSubmissionsToday(paoProperties.filter((property) => property.created_at && new Date(property.created_at).toDateString() === today).length);
     } catch (error: any) {
       console.error("Error loading property form options:", error);
-      toast.error(error?.message || "Failed to load the form");
+      toast.error(error?.message || t("dashboard.pao.properties.form.loadFormFailed"));
       setFailed(true);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     loadOptions();
@@ -90,20 +92,20 @@ export default function NewPropertyClient() {
 
     const result = buildPropertyPayload(values);
     if ("error" in result) {
-      toast.error(result.error);
+      toast.error(t(result.error));
       return;
     }
 
     if (photos.length < 3 || photos.length > 5) {
-      toast.error("Capture three to five recent property photos.");
+      toast.error(t("dashboard.pao.properties.form.photosRequired"));
       return;
     }
     if (!video || videoDuration < 10 || videoDuration > 45) {
-      toast.error("Record a live camera video between 10 and 45 seconds.");
+      toast.error(t("dashboard.pao.properties.form.videoRequired"));
       return;
     }
     if (!gps || gps.accuracy > 100) {
-      toast.error("Capture an accurate GPS position (100 metres or better) at the property.");
+      toast.error(t("dashboard.pao.properties.form.gpsRequired"));
       return;
     }
 
@@ -120,11 +122,11 @@ export default function NewPropertyClient() {
         longitude: gps.longitude,
         gps_accuracy_m: gps.accuracy,
       });
-      toast.success("Property submitted and pending Quality Assurance.");
+      toast.success(t("dashboard.pao.properties.form.submitted"));
       router.push(`/dashboard/pao/properties/${created.id}`);
     } catch (error: any) {
       console.error("Error creating property:", error);
-      toast.error(error?.message || "Failed to add the property");
+      toast.error(error?.message || t("dashboard.pao.properties.form.addFailed"));
     } finally {
       setSubmitting(false);
     }
@@ -136,16 +138,16 @@ export default function NewPropertyClient() {
         <div className="flex items-center gap-3">
           <Button variant="ghost" className="h-10 px-2" onClick={() => router.back()}>
             <ArrowLeft className="w-4 h-4 mr-1" />
-            Back
+            {t("dashboard.pao.landlordNew.back")}
           </Button>
           <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Add Property</h1>
-            <p className="text-gray-600 text-sm mt-1">Capture complete property details and on-site evidence. New submissions await Quality Assurance.</p>
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">{t("dashboard.pao.properties.form.addTitle")}</h1>
+            <p className="text-gray-600 text-sm mt-1">{t("dashboard.pao.properties.form.submissionIntro")}</p>
           </div>
         </div>
 
         {failed && !loading ? (
-          <PaoErrorState message="We couldn't load the form." onRetry={loadOptions} />
+          <PaoErrorState message={t("dashboard.pao.properties.form.loadFormError")} onRetry={loadOptions} />
         ) : loading ? (
           <Card>
             <CardContent className="p-6 space-y-4">
@@ -158,7 +160,7 @@ export default function NewPropertyClient() {
             </CardContent>
           </Card>
         ) : submissionsToday >= 3 ? (
-            <Card className="border-amber-200 bg-amber-50"><CardContent className="p-5 text-sm text-amber-900">You have reached the limit of three property submissions for today. You can submit again tomorrow.</CardContent></Card>
+            <Card className="border-amber-200 bg-amber-50"><CardContent className="p-5 text-sm text-amber-900">{t("dashboard.pao.properties.form.dailyLimit")}</CardContent></Card>
           ) : <PaoPropertyForm
             values={values}
             onChange={setValues}
@@ -166,8 +168,8 @@ export default function NewPropertyClient() {
             landlords={landlords}
             propertyTypes={propertyTypes}
             submitting={submitting}
-            submitLabel="Add Property"
-            submittingLabel="Adding..."
+            submitLabel={t("dashboard.pao.properties.form.submit")}
+            submittingLabel={t("dashboard.pao.properties.form.submitting")}
             onCancel={() => router.back()}
             canSubmit={!submitting && photos.length >= 3 && photos.length <= 5 && Boolean(video) && videoDuration >= 10 && videoDuration <= 45 && Boolean(gps) && (gps?.accuracy ?? 101) <= 100 && !("error" in buildPropertyPayload(values))}
             evidenceContent={<PaoCaptureEvidence photos={photos} onPhotosChange={setPhotos} video={video} onVideoChange={setVideo} duration={videoDuration} onDurationChange={setVideoDuration} gps={gps} onGpsChange={setGps} />}

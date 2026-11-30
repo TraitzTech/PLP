@@ -24,13 +24,14 @@ import { paoService } from "@/services/paoService";
 import { getCurrentUser } from "@/lib/agentHelpers";
 import type { PaoDashboardStats, PaoTaskType } from "@/services/types";
 import { formatXAF, PaoErrorState } from "@/components/dashboard/pao/pao-ui";
+import { useTranslations } from "@/components/translation-provider";
 
-const TASK_SUMMARY_LABELS: Record<PaoTaskType, (count: number) => string> = {
-  call: (n) => `Contact ${n} landlord${n === 1 ? "" : "s"}`,
-  visit: (n) => `Visit ${n} propert${n === 1 ? "y" : "ies"}`,
-  verify: (n) => `Verify ${n} propert${n === 1 ? "y" : "ies"}`,
-  follow_up: (n) => `Follow up with ${n} lead${n === 1 ? "" : "s"}`,
-  other: (n) => `${n} other task${n === 1 ? "" : "s"}`,
+const TASK_SUMMARY_KEYS: Record<PaoTaskType, string> = {
+  call: "call",
+  visit: "visit",
+  verify: "verify",
+  follow_up: "followUp",
+  other: "other",
 };
 
 const TASK_ORDER: PaoTaskType[] = ["call", "visit", "verify", "follow_up", "other"];
@@ -69,6 +70,7 @@ function TargetBar({
 }
 
 export default function PaoDashboardPage() {
+  const t = useTranslations();
   const [stats, setStats] = useState<PaoDashboardStats | null>(null);
   const [firstName, setFirstName] = useState("there");
   const [loading, setLoading] = useState(true);
@@ -117,7 +119,7 @@ export default function PaoDashboardPage() {
   const summaryRows = summary
     ? TASK_ORDER.filter((type) => (summary[type] ?? 0) > 0).map((type) => ({
         type,
-        label: TASK_SUMMARY_LABELS[type](summary[type] ?? 0),
+        label: t(`dashboard.pao.dashboard.taskSummary.${TASK_SUMMARY_KEYS[type]}_${summary[type] === 1 ? "one" : "other"}`, { count: summary[type] ?? 0 }),
       }))
     : [];
 
@@ -134,15 +136,15 @@ export default function PaoDashboardPage() {
           ) : (
             <>
               <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
-                Welcome back, {firstName}!
+                {t("dashboard.pao.dashboard.welcomeBack", { name: firstName })}
               </h1>
-              <p className="text-gray-600 mt-1">Here's how your acquisition work is going.</p>
+              <p className="text-gray-600 mt-1">{t("dashboard.pao.dashboard.acquisitionProgress")}</p>
             </>
           )}
         </div>
 
         {failed && !loading ? (
-          <PaoErrorState message="We couldn't load your dashboard." onRetry={fetchStats} />
+          <PaoErrorState message={t("dashboard.pao.dashboard.errors.loadFailed")} onRetry={fetchStats} />
         ) : null}
 
         {/* KPIs */}
@@ -154,7 +156,7 @@ export default function PaoDashboardPage() {
               <CardContent className="p-4 md:p-6">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-xs md:text-sm font-medium text-gray-600">Properties Acquired</p>
+                    <p className="text-xs md:text-sm font-medium text-gray-600">{t("dashboard.pao.dashboard.kpi.propertiesAcquired")}</p>
                     <p className="text-xl md:text-2xl font-bold text-gray-900">
                       {kpis.properties_acquired}
                     </p>
@@ -168,7 +170,7 @@ export default function PaoDashboardPage() {
               <CardContent className="p-4 md:p-6">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-xs md:text-sm font-medium text-gray-600">Verified</p>
+                    <p className="text-xs md:text-sm font-medium text-gray-600">{t("dashboard.pao.dashboard.kpi.verified")}</p>
                     <p className="text-xl md:text-2xl font-bold text-gray-900">{kpis.verified}</p>
                   </div>
                   <BadgeCheck className="w-7 h-7 md:w-8 md:h-8 text-green-600 flex-shrink-0" />
@@ -180,7 +182,7 @@ export default function PaoDashboardPage() {
               <CardContent className="p-4 md:p-6">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-xs md:text-sm font-medium text-gray-600">Landlords</p>
+                    <p className="text-xs md:text-sm font-medium text-gray-600">{t("dashboard.pao.dashboard.kpi.landlords")}</p>
                     <p className="text-xl md:text-2xl font-bold text-gray-900">{kpis.landlords}</p>
                   </div>
                   <Users className="w-7 h-7 md:w-8 md:h-8 text-plp-pink flex-shrink-0" />
@@ -192,7 +194,7 @@ export default function PaoDashboardPage() {
               <CardContent className="p-4 md:p-6">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-xs md:text-sm font-medium text-gray-600">This Month</p>
+                    <p className="text-xs md:text-sm font-medium text-gray-600">{t("dashboard.pao.dashboard.kpi.thisMonth")}</p>
                     <p className="text-lg md:text-2xl font-bold text-gray-900 truncate">
                       {formatXAF(kpis.earnings_this_month)}
                     </p>
@@ -210,7 +212,7 @@ export default function PaoDashboardPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
                 <Target className="w-5 h-5 text-plp-purple" />
-                My Target
+                {t("dashboard.pao.dashboard.targets.title")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-5">
@@ -226,23 +228,23 @@ export default function PaoDashboardPage() {
               ) : targets ? (
                 <>
                   <TargetBar
-                    label="Properties"
+                    label={t("dashboard.pao.dashboard.targets.properties")}
                     current={targets.properties.current}
                     target={targets.properties.target}
                   />
                   <TargetBar
-                    label="Landlords"
+                    label={t("dashboard.pao.dashboard.targets.landlords")}
                     current={targets.landlords.current}
                     target={targets.landlords.target}
                   />
                   <TargetBar
-                    label="Verified Properties"
+                    label={t("dashboard.pao.dashboard.targets.verifiedProperties")}
                     current={targets.verified_properties.current}
                     target={targets.verified_properties.target}
                   />
                 </>
               ) : (
-                <p className="text-sm text-gray-500">No targets set yet.</p>
+                <p className="text-sm text-gray-500">{t("dashboard.pao.dashboard.targets.noTargets")}</p>
               )}
             </CardContent>
           </Card>
@@ -252,11 +254,11 @@ export default function PaoDashboardPage() {
             <CardHeader className="flex flex-row items-center justify-between space-y-0">
               <CardTitle className="flex items-center gap-2 text-lg">
                 <ListChecks className="w-5 h-5 text-plp-purple" />
-                Today's Tasks
+                {t("dashboard.pao.dashboard.todayTasks.title")}
               </CardTitle>
               <Link href="/dashboard/pao/tasks">
                 <Button variant="outline" size="sm" className="h-9">
-                  View all
+                  {t("dashboard.pao.dashboard.todayTasks.viewAll")}
                 </Button>
               </Link>
             </CardHeader>
@@ -278,7 +280,7 @@ export default function PaoDashboardPage() {
                 </ul>
               ) : (
                 <p className="text-sm text-gray-500 py-4">
-                  Nothing scheduled for today. Nice work! 🎉
+                  {t("dashboard.pao.dashboard.todayTasks.nothingScheduled")}
                 </p>
               )}
             </CardContent>
@@ -287,7 +289,7 @@ export default function PaoDashboardPage() {
 
         {/* Quick actions */}
         <div>
-          <h2 className="text-lg font-semibold text-gray-900 mb-3">Quick Actions</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-3">{t("dashboard.pao.dashboard.quickActions.title")}</h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {QUICK_ACTIONS.map((action) => (
               <Link key={action.href} href={action.href}>
@@ -296,7 +298,7 @@ export default function PaoDashboardPage() {
                     <span className="text-xl" aria-hidden>
                       {action.emoji}
                     </span>
-                    <span className="text-sm font-medium text-gray-900 flex-1">{action.label}</span>
+                    <span className="text-sm font-medium text-gray-900 flex-1">{t(`dashboard.pao.dashboard.quickActions.${action.label === "Add Property" ? "addProperty" : action.label === "Add Landlord" ? "addLandlord" : action.label === "Record Visit" ? "recordVisit" : "myEarnings"}`)}</span>
                     <ChevronRight className="w-4 h-4 text-gray-400 flex-shrink-0" />
                   </CardContent>
                 </Card>
@@ -310,13 +312,13 @@ export default function PaoDashboardPage() {
           <Link href="/dashboard/pao/properties/new" className="flex-1">
             <Button className="w-full h-11 bg-plp-purple hover:bg-plp-purple/90 text-white">
               <Plus className="w-4 h-4 mr-2" />
-              Add Property
+              {t("dashboard.pao.dashboard.quickActions.addProperty")}
             </Button>
           </Link>
           <Link href="/dashboard/pao/tasks?action=record-visit" className="flex-1">
             <Button variant="outline" className="w-full h-11">
               <MapPin className="w-4 h-4 mr-2" />
-              Record Visit
+              {t("dashboard.pao.dashboard.quickActions.recordVisit")}
             </Button>
           </Link>
         </div>

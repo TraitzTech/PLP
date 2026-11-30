@@ -13,14 +13,16 @@ import { Wallet, Home, BadgeCheck, Gift, CircleDollarSign, Clock } from "lucide-
 import { paoService } from "@/services/paoService";
 import type { PaoEarning, PaoEarningType, PaoEarningsSummary } from "@/services/types";
 import { PaoEmptyState, PaoErrorState, formatDate, formatXAF } from "@/components/dashboard/pao/pao-ui";
+import { useTranslations } from "@/components/translation-provider";
 
-const EARNING_TYPE_META: Record<PaoEarningType, { label: string; icon: React.ComponentType<{ className?: string }> }> = {
-  property_bonus: { label: "Property bonus", icon: Home },
-  verification_bonus: { label: "Verification bonus", icon: BadgeCheck },
-  other_bonus: { label: "Other bonus", icon: Gift },
+const EARNING_TYPE_META: Record<PaoEarningType, { key: string; icon: React.ComponentType<{ className?: string }> }> = {
+  property_bonus: { key: "propertyBonus", icon: Home },
+  verification_bonus: { key: "verificationBonus", icon: BadgeCheck },
+  other_bonus: { key: "otherBonus", icon: Gift },
 };
 
 export default function PaoEarningsPage() {
+  const t = useTranslations();
   const [earnings, setEarnings] = useState<PaoEarning[]>([]);
   const [summary, setSummary] = useState<PaoEarningsSummary | null>(null);
   const [month, setMonth] = useState("");
@@ -41,12 +43,12 @@ export default function PaoEarningsPage() {
       setSummary(data?.summary ?? null);
     } catch (error: any) {
       console.error("Error fetching PAO earnings:", error);
-      toast.error(error?.message || "Failed to load your earnings");
+      toast.error(error?.message || t("dashboard.pao.earnings.errors.loadFailed"));
       setFailed(true);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     fetchEarnings(month);
@@ -58,14 +60,14 @@ export default function PaoEarningsPage() {
     <DashboardLayout userType="pao">
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">My Earnings</h1>
-          <p className="text-gray-600 mt-1">Bonuses you've earned from acquisitions.</p>
+          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">{t("dashboard.pao.earnings.title")}</h1>
+          <p className="text-gray-600 mt-1">{t("dashboard.pao.earnings.subtitle")}</p>
         </div>
 
         {/* Month filter */}
         <div className="flex flex-col sm:flex-row sm:items-end gap-3">
           <div className="space-y-2 flex-1 sm:max-w-xs">
-            <Label htmlFor="month">Filter by month</Label>
+            <Label htmlFor="month">{t("dashboard.pao.earnings.filterByMonth")}</Label>
             <Input
               id="month"
               type="month"
@@ -76,13 +78,13 @@ export default function PaoEarningsPage() {
           </div>
           {month ? (
             <Button variant="outline" className="h-11" onClick={() => setMonth("")}>
-              Show all time
+              {t("dashboard.pao.earnings.showAllTime")}
             </Button>
           ) : null}
         </div>
 
         {failed && !loading ? (
-          <PaoErrorState message="We couldn't load your earnings." onRetry={() => fetchEarnings(month)} />
+          <PaoErrorState message={t("dashboard.pao.earnings.errors.loadFailed")} onRetry={() => fetchEarnings(month)} />
         ) : null}
 
         {/* Total */}
@@ -90,7 +92,7 @@ export default function PaoEarningsPage() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-sm text-white/80">{month ? "Selected month" : "Total earned"}</p>
+                <p className="text-sm text-white/80">{month ? t("dashboard.pao.earnings.selectedMonth") : t("dashboard.pao.earnings.totalEarned")}</p>
                 {loading ? (
                   <Skeleton className="h-9 w-40 mt-2 bg-white/20" />
                 ) : (
@@ -109,7 +111,7 @@ export default function PaoEarningsPage() {
           <Card>
             <CardContent className="p-4 md:p-6 flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-sm font-medium text-gray-600">Paid</p>
+                <p className="text-sm font-medium text-gray-600">{t("dashboard.pao.earnings.paid")}</p>
                 {loading ? (
                   <Skeleton className="h-7 w-28 mt-1" />
                 ) : (
@@ -125,7 +127,7 @@ export default function PaoEarningsPage() {
           <Card>
             <CardContent className="p-4 md:p-6 flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-sm font-medium text-gray-600">Pending</p>
+                <p className="text-sm font-medium text-gray-600">{t("dashboard.pao.earnings.pending")}</p>
                 {loading ? (
                   <Skeleton className="h-7 w-28 mt-1" />
                 ) : (
@@ -142,7 +144,7 @@ export default function PaoEarningsPage() {
         {/* Breakdown */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Breakdown</CardTitle>
+            <CardTitle className="text-lg">{t("dashboard.pao.earnings.breakdown")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {loading ? (
@@ -159,7 +161,7 @@ export default function PaoEarningsPage() {
                   <div key={type} className="flex items-center justify-between gap-3">
                     <span className="flex items-center gap-2 text-sm text-gray-700">
                       <Icon className="w-4 h-4 text-plp-purple" />
-                      {meta.label}
+                      {t(`dashboard.pao.earnings.earningTypes.${meta.key}`)}
                     </span>
                     <span className="font-semibold text-gray-900">
                       {formatXAF(byType?.[type] ?? 0)}
@@ -174,7 +176,7 @@ export default function PaoEarningsPage() {
         {/* Individual earnings */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">All Earnings</CardTitle>
+            <CardTitle className="text-lg">{t("dashboard.pao.earnings.allEarnings")}</CardTitle>
           </CardHeader>
           <CardContent>
             {loading ? (
@@ -186,11 +188,11 @@ export default function PaoEarningsPage() {
             ) : earnings.length === 0 ? (
               <PaoEmptyState
                 icon={Wallet}
-                title="No earnings yet"
+                title={t("dashboard.pao.earnings.noEarningsYet")}
                 description={
                   month
-                    ? "Nothing recorded for the selected month."
-                    : "Acquire and verify properties to start earning bonuses."
+                    ? t("dashboard.pao.earnings.noEarningsForMonth")
+                    : t("dashboard.pao.earnings.startEarning")
                 }
               />
             ) : (
@@ -208,7 +210,7 @@ export default function PaoEarningsPage() {
                           <Icon className="w-4 h-4 text-plp-purple" />
                         </div>
                         <div className="min-w-0">
-                          <p className="font-medium text-gray-900">{meta.label}</p>
+                          <p className="font-medium text-gray-900">{t(`dashboard.pao.earnings.earningTypes.${meta.key}`)}</p>
                           {earning.listing?.title ? (
                             <p className="text-sm text-gray-600 line-clamp-1">
                               {earning.listing.title}
@@ -232,7 +234,7 @@ export default function PaoEarningsPage() {
                               : "border-transparent bg-amber-100 text-amber-800 mt-1"
                           }
                         >
-                          {earning.status === "paid" ? "Paid" : "Pending"}
+                          {earning.status === "paid" ? t("dashboard.pao.earnings.status.paid") : t("dashboard.pao.earnings.status.pending")}
                         </Badge>
                       </div>
                     </div>

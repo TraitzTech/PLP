@@ -17,6 +17,7 @@ import { profileService, type ProfileData } from "@/services/profileService";
 import { paoService } from "@/services/paoService";
 import type { PaoDashboardStats } from "@/services/types";
 import { PaoErrorState } from "@/components/dashboard/pao/pao-ui";
+import { useTranslations } from "@/components/translation-provider";
 
 type ProfileFormState = {
   name: string;
@@ -40,6 +41,7 @@ const emptyPasswordForm: PasswordFormState = {
 
 export default function PaoProfilePage() {
   const router = useRouter();
+  const t = useTranslations();
 
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [pao, setPao] = useState<PaoDashboardStats["pao"] | null>(null);
@@ -72,7 +74,7 @@ export default function PaoProfilePage() {
       });
     } catch (error: any) {
       console.error("Error loading profile:", error);
-      toast.error(error?.message || "Failed to load your profile");
+      toast.error(error?.message || t("dashboard.pao.profile.loadFailed"));
       setFailed(true);
     } finally {
       setLoading(false);
@@ -86,7 +88,7 @@ export default function PaoProfilePage() {
     } catch (error) {
       console.error("Error loading PAO details:", error);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     loadProfile();
@@ -97,7 +99,7 @@ export default function PaoProfilePage() {
     if (saving) return;
 
     if (!form.name.trim()) {
-      toast.error("Name is required.");
+      toast.error(t("dashboard.pao.profile.nameRequired"));
       return;
     }
 
@@ -111,10 +113,10 @@ export default function PaoProfilePage() {
         city: form.city.trim(),
       });
       setProfile(updated);
-      toast.success("Profile updated");
+      toast.success(t("dashboard.pao.profile.profileUpdated"));
     } catch (error: any) {
       console.error("Error updating profile:", error);
-      toast.error(error?.message || "Failed to update your profile");
+      toast.error(error?.message || t("dashboard.pao.profile.profileUpdateFailed"));
     } finally {
       setSaving(false);
     }
@@ -125,22 +127,22 @@ export default function PaoProfilePage() {
     if (changingPassword) return;
 
     if (!passwordForm.current_password || !passwordForm.new_password) {
-      toast.error("Please fill in both password fields.");
+      toast.error(t("dashboard.pao.profile.passwordRequired"));
       return;
     }
     if (passwordForm.new_password !== passwordForm.new_password_confirmation) {
-      toast.error("The new passwords don't match.");
+      toast.error(t("dashboard.pao.profile.passwordMismatch"));
       return;
     }
 
     setChangingPassword(true);
     try {
       await profileService.changePassword(passwordForm);
-      toast.success("Password changed");
+      toast.success(t("dashboard.pao.profile.passwordChanged"));
       setPasswordForm(emptyPasswordForm);
     } catch (error: any) {
       console.error("Error changing password:", error);
-      toast.error(error?.message || "Failed to change your password");
+      toast.error(error?.message || t("dashboard.pao.profile.passwordChangeFailed"));
     } finally {
       setChangingPassword(false);
     }
@@ -159,13 +161,13 @@ export default function PaoProfilePage() {
         <div className="flex items-center gap-3">
           <Button variant="ghost" className="h-10 px-2" onClick={() => router.back()}>
             <ArrowLeft className="w-4 h-4 mr-1" />
-            Back
+            {t("dashboard.pao.profile.back")}
           </Button>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">My Profile</h1>
+          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">{t("dashboard.pao.profile.title")}</h1>
         </div>
 
         {failed && !loading ? (
-          <PaoErrorState message="We couldn't load your profile." onRetry={loadProfile} />
+          <PaoErrorState message={t("dashboard.pao.profile.loadFailed")} onRetry={loadProfile} />
         ) : loading ? (
           <div className="space-y-4">
             <Skeleton className="h-40 w-full" />
@@ -210,7 +212,7 @@ export default function PaoProfilePage() {
                               : "border-transparent bg-red-100 text-red-800 capitalize"
                           }
                         >
-                          {pao.status}
+                          {t(`dashboard.pao.profile.status.${pao.status}`)}
                         </Badge>
                       ) : null}
                     </div>
@@ -223,11 +225,11 @@ export default function PaoProfilePage() {
             <form onSubmit={handleSaveProfile}>
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">My details</CardTitle>
+                  <CardTitle className="text-lg">{t("dashboard.pao.profile.detailsTitle")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-5">
                   <div className="space-y-2">
-                    <Label htmlFor="name">Name *</Label>
+                    <Label htmlFor="name">{t("dashboard.pao.profile.nameLabel")}</Label>
                     <Input
                       id="name"
                       className="h-11"
@@ -238,15 +240,15 @@ export default function PaoProfilePage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
+                    <Label htmlFor="email">{t("dashboard.pao.profile.emailLabel")}</Label>
                     <Input id="email" className="h-11" value={profile?.email ?? ""} disabled />
                     <p className="text-xs text-gray-500">
-                      Contact an admin if your email needs to change.
+                      {t("dashboard.pao.profile.emailHint")}
                     </p>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="phone">Phone</Label>
+                    <Label htmlFor="phone">{t("dashboard.pao.profile.phoneLabel")}</Label>
                     <Input
                       id="phone"
                       type="tel"
@@ -254,13 +256,13 @@ export default function PaoProfilePage() {
                       className="h-11"
                       value={form.phone}
                       onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))}
-                      placeholder="+237 6XX XXX XXX"
+                      placeholder={t("dashboard.pao.profile.phonePlaceholder")}
                     />
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="region">Region</Label>
+                      <Label htmlFor="region">{t("dashboard.pao.profile.regionLabel")}</Label>
                       <Input
                         id="region"
                         className="h-11"
@@ -269,7 +271,7 @@ export default function PaoProfilePage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="city">City</Label>
+                      <Label htmlFor="city">{t("dashboard.pao.profile.cityLabel")}</Label>
                       <Input
                         id="city"
                         className="h-11"
@@ -280,13 +282,13 @@ export default function PaoProfilePage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="bio">Bio</Label>
+                    <Label htmlFor="bio">{t("dashboard.pao.profile.bioLabel")}</Label>
                     <Textarea
                       id="bio"
                       rows={4}
                       value={form.bio}
                       onChange={(e) => setForm((prev) => ({ ...prev, bio: e.target.value }))}
-                      placeholder="A short introduction (optional)"
+                      placeholder={t("dashboard.pao.profile.bioPlaceholder")}
                     />
                   </div>
 
@@ -297,7 +299,7 @@ export default function PaoProfilePage() {
                       disabled={saving}
                     >
                       <Save className="w-4 h-4 mr-2" />
-                      {saving ? "Saving..." : "Save changes"}
+                      {saving ? t("dashboard.pao.profile.saving") : t("dashboard.pao.profile.saveChanges")}
                     </Button>
                   </div>
                 </CardContent>
@@ -310,12 +312,12 @@ export default function PaoProfilePage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-lg">
                     <KeyRound className="w-5 h-5" />
-                    Change password
+                    {t("dashboard.pao.profile.changePasswordTitle")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-5">
                   <div className="space-y-2">
-                    <Label htmlFor="currentPassword">Current password</Label>
+                    <Label htmlFor="currentPassword">{t("dashboard.pao.profile.currentPasswordLabel")}</Label>
                     <Input
                       id="currentPassword"
                       type="password"
@@ -329,7 +331,7 @@ export default function PaoProfilePage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="newPassword">New password</Label>
+                    <Label htmlFor="newPassword">{t("dashboard.pao.profile.newPasswordLabel")}</Label>
                     <Input
                       id="newPassword"
                       type="password"
@@ -343,7 +345,7 @@ export default function PaoProfilePage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="confirmPassword">Confirm new password</Label>
+                    <Label htmlFor="confirmPassword">{t("dashboard.pao.profile.confirmPasswordLabel")}</Label>
                     <Input
                       id="confirmPassword"
                       type="password"
@@ -361,7 +363,7 @@ export default function PaoProfilePage() {
 
                   <div className="flex justify-end">
                     <Button type="submit" variant="outline" className="h-11" disabled={changingPassword}>
-                      {changingPassword ? "Updating..." : "Update password"}
+                      {changingPassword ? t("dashboard.pao.profile.updating") : t("dashboard.pao.profile.updatePassword")}
                     </Button>
                   </div>
                 </CardContent>

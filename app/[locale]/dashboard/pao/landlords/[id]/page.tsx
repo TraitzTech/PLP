@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
+import { useTranslations } from "@/components/translation-provider";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,6 +30,7 @@ import {
 
 export default function PaoLandlordDetailPage() {
   const router = useRouter();
+  const t = useTranslations();
   const params = useParams();
   const rawId = params?.id;
   const landlordId = Array.isArray(rawId) ? rawId[0] : rawId;
@@ -49,12 +51,12 @@ export default function PaoLandlordDetailPage() {
       setValues(landlordToFormValues(data));
     } catch (error: any) {
       console.error("Error loading landlord:", error);
-      toast.error(error?.message || "Failed to load this landlord");
+      toast.error(error?.message || t("dashboard.pao.landlordDetail.loadFailed"));
       setFailed(true);
     } finally {
       setLoading(false);
     }
-  }, [landlordId]);
+  }, [landlordId, t]);
 
   useEffect(() => {
     loadLandlord();
@@ -66,7 +68,7 @@ export default function PaoLandlordDetailPage() {
 
     const result = buildLandlordPayload(values);
     if ("error" in result) {
-      toast.error(result.error);
+      toast.error(t(result.error));
       return;
     }
 
@@ -76,10 +78,10 @@ export default function PaoLandlordDetailPage() {
       // The update response may omit the nested listings, so keep what we have.
       setLandlord((prev) => ({ ...(prev ?? updated), ...updated, listings: updated.listings ?? prev?.listings }));
       setValues(landlordToFormValues(updated));
-      toast.success("Landlord updated");
+      toast.success(t("dashboard.pao.landlordDetail.updated"));
     } catch (error: any) {
       console.error("Error updating landlord:", error);
-      toast.error(error?.message || "Failed to update the landlord");
+      toast.error(error?.message || t("dashboard.pao.landlordDetail.updateFailed"));
     } finally {
       setSaving(false);
     }
@@ -93,11 +95,11 @@ export default function PaoLandlordDetailPage() {
         <div className="flex items-center gap-3">
           <Button variant="ghost" className="h-10 px-2" onClick={() => router.back()}>
             <ArrowLeft className="w-4 h-4 mr-1" />
-            Back
+            {t("dashboard.pao.landlordDetail.back")}
           </Button>
           <div className="min-w-0">
             <h1 className="text-2xl md:text-3xl font-bold text-gray-900 line-clamp-1">
-              {loading ? "Landlord" : landlord?.name || "Landlord"}
+              {loading ? t("dashboard.pao.landlords.title") : landlord?.name || t("dashboard.pao.landlords.title")}
             </h1>
             {!loading && landlord ? (
               <div className="mt-2 space-y-2">
@@ -112,7 +114,7 @@ export default function PaoLandlordDetailPage() {
         </div>
 
         {failed && !loading ? (
-          <PaoErrorState message="We couldn't load this landlord." onRetry={loadLandlord} />
+          <PaoErrorState message={t("dashboard.pao.landlordDetail.loadFailed")} onRetry={loadLandlord} />
         ) : loading ? (
           <div className="space-y-4">
             <Skeleton className="h-40 w-full" />
@@ -125,12 +127,12 @@ export default function PaoLandlordDetailPage() {
               <CardHeader className="flex flex-row items-center justify-between space-y-0">
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <Building2 className="w-5 h-5" />
-                  Properties ({listings.length})
+                  {t("dashboard.pao.landlordDetail.propertiesTitle", { count: listings.length })}
                 </CardTitle>
                 <Link href={`/dashboard/pao/properties/new?landlord_id=${landlord.id}`}>
                   <Button variant="outline" className="h-10">
                     <Plus className="w-4 h-4 mr-1" />
-                    Add
+                    {t("dashboard.pao.landlordDetail.add")}
                   </Button>
                 </Link>
               </CardHeader>
@@ -138,12 +140,12 @@ export default function PaoLandlordDetailPage() {
                 {listings.length === 0 ? (
                   <PaoEmptyState
                     icon={Building2}
-                    title="No properties for this landlord yet"
+                    title={t("dashboard.pao.landlordDetail.noPropertiesYet")}
                     action={
                       <Link href={`/dashboard/pao/properties/new?landlord_id=${landlord.id}`}>
                         <Button className="h-11 bg-plp-purple hover:bg-plp-purple/90 text-white">
                           <Plus className="w-4 h-4 mr-2" />
-                          Add Property for this landlord
+                          {t("dashboard.pao.landlordDetail.addPropertyForLandlord")}
                         </Button>
                       </Link>
                     }
@@ -187,8 +189,8 @@ export default function PaoLandlordDetailPage() {
               onChange={setValues}
               onSubmit={handleSubmit}
               submitting={saving}
-              submitLabel="Save changes"
-              submittingLabel="Saving..."
+              submitLabel={t("dashboard.pao.landlordDetail.submit")}
+              submittingLabel={t("dashboard.pao.landlordDetail.submitting")}
             />
           </>
         ) : null}

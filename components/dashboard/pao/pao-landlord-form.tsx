@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Save, User } from "lucide-react";
+import { useTranslations } from "@/components/translation-provider";
 import type { Landlord, LandlordRequest } from "@/services/types";
 
 export type PaoLandlordFormValues = {
@@ -53,10 +54,10 @@ export function landlordToFormValues(landlord: Landlord): PaoLandlordFormValues 
 export function buildLandlordPayload(
   values: PaoLandlordFormValues
 ): { payload: LandlordRequest } | { error: string } {
-  if (!values.name.trim()) return { error: "Landlord name is required." };
+  if (!values.name.trim()) return { error: "dashboard.pao.landlordNew.validation.nameRequired" };
   const phone = normalizeCameroonPhone(values.phone);
-  if (!phone) return { error: "Phone number is required." };
-  if (!/^6\d{8}$/.test(phone)) return { error: "Enter a Cameroon mobile number with 9 digits starting with 6." };
+  if (!phone) return { error: "dashboard.pao.landlordNew.validation.phoneRequired" };
+  if (!/^6\d{8}$/.test(phone)) return { error: "dashboard.pao.landlordNew.validation.phoneInvalid" };
 
   const orNull = (value: string) => (value.trim() === "" ? null : value.trim());
 
@@ -93,6 +94,7 @@ export function PaoLandlordForm({
   submittingLabel,
   onCancel,
 }: PaoLandlordFormProps) {
+  const t = useTranslations();
   const set = <K extends keyof PaoLandlordFormValues>(key: K, value: PaoLandlordFormValues[K]) =>
     onChange({ ...values, [key]: value });
 
@@ -102,24 +104,24 @@ export function PaoLandlordForm({
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <User className="w-5 h-5" />
-            Landlord details
+            {t("dashboard.pao.landlordNew.fields.detailsTitle")}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="name">Name *</Label>
+            <Label htmlFor="name">{t("dashboard.pao.landlordNew.fields.name")}</Label>
             <Input
               id="name"
               className="h-11"
               value={values.name}
               onChange={(e) => set("name", e.target.value)}
-              placeholder="Full name"
+              placeholder={t("dashboard.pao.landlordNew.fields.namePlaceholder")}
               required
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="phone">Phone *</Label>
+            <Label htmlFor="phone">{t("dashboard.pao.landlordNew.fields.phone")}</Label>
             <Input
               id="phone"
               type="tel"
@@ -127,55 +129,55 @@ export function PaoLandlordForm({
               className="h-11"
               value={values.phone}
               onChange={(e) => set("phone", e.target.value)}
-              placeholder="6XX XXX XXX"
+              placeholder={t("dashboard.pao.landlordNew.fields.phonePlaceholder")}
               maxLength={16}
               required
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t("dashboard.pao.landlordNew.fields.email")}</Label>
             <Input
               id="email"
               type="email"
               className="h-11"
               value={values.email}
               onChange={(e) => set("email", e.target.value)}
-              placeholder="Optional"
+              placeholder={t("dashboard.pao.landlordNew.fields.optional")}
             />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="region">Region</Label>
+              <Label htmlFor="region">{t("dashboard.pao.landlordNew.fields.region")}</Label>
               <Input
                 id="region"
                 className="h-11"
                 value={values.region}
                 onChange={(e) => set("region", e.target.value)}
-                placeholder="e.g. Littoral"
+                placeholder={t("dashboard.pao.landlordNew.fields.regionPlaceholder")}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="city">City</Label>
+              <Label htmlFor="city">{t("dashboard.pao.landlordNew.fields.city")}</Label>
               <Input
                 id="city"
                 className="h-11"
                 value={values.city}
                 onChange={(e) => set("city", e.target.value)}
-                placeholder="e.g. Douala"
+                placeholder={t("dashboard.pao.landlordNew.fields.cityPlaceholder")}
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="location">Location / neighbourhood</Label>
+            <Label htmlFor="location">{t("dashboard.pao.landlordNew.fields.location")}</Label>
             <Input
               id="location"
               className="h-11"
               value={values.location}
               onChange={(e) => set("location", e.target.value)}
-              placeholder="Optional"
+              placeholder={t("dashboard.pao.landlordNew.fields.optional")}
             />
           </div>
 
@@ -185,18 +187,18 @@ export function PaoLandlordForm({
               onCheckedChange={(checked) => set("contact_verified", checked === true)}
             />
             <span className="text-sm font-medium">
-              Contact verified (I reached this landlord on this number)
+              {t("dashboard.pao.ui.contactVerified")}
             </span>
           </label>
 
           <div className="space-y-2">
-            <Label htmlFor="notes">Notes</Label>
+            <Label htmlFor="notes">{t("dashboard.pao.landlordNew.fields.notes")}</Label>
             <Textarea
               id="notes"
               rows={4}
               value={values.notes}
               onChange={(e) => set("notes", e.target.value)}
-              placeholder="Anything worth remembering about this landlord (optional)"
+              placeholder={t("dashboard.pao.landlordNew.fields.notesPlaceholder")}
             />
           </div>
         </CardContent>
@@ -205,7 +207,7 @@ export function PaoLandlordForm({
       <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
         {onCancel ? (
           <Button type="button" variant="outline" className="h-11" onClick={onCancel}>
-            Cancel
+            {t("dashboard.pao.landlordNew.cancel")}
           </Button>
         ) : null}
         <Button

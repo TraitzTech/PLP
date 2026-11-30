@@ -19,6 +19,7 @@ import { Eye, EyeOff, Mail, Lock, ArrowLeft, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { authService } from "@/services/authService";
 import { AuthGuard } from "@/components/auth/auth-guard";
+import { useTranslations } from "@/components/translation-provider";
 
 type ValidationErrors = {
   email?: string;
@@ -52,6 +53,7 @@ function mapApiErrorsToFields(rawErrors: any): ValidationErrors {
 }
 
 export function SignInClient() {
+  const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -69,9 +71,9 @@ export function SignInClient() {
 
   useEffect(() => {
     if (searchParams?.get("verified") === "1") {
-      toast.success(locale === "fr" ? "Adresse e-mail vérifiée. Vous pouvez vous connecter." : "Email verified. You can now sign in.");
+      toast.success(t("auth.signInPage.verified"));
     }
-  }, [locale, searchParams]);
+  }, [locale, searchParams, t]);
 
   const withLocale = (path: string) => `/${locale}${path}`;
 
@@ -138,7 +140,7 @@ export function SignInClient() {
         (loginResponse as any)?.data?.user?.user_type ||
         null;
 
-      toast.success("Welcome back!");
+      toast.success(t("auth.signInPage.welcomeBack"));
 
       if (
         redirectUrl &&
@@ -149,7 +151,7 @@ export function SignInClient() {
       }
 
       if (redirectUrl) {
-        toast.info("Redirect updated for your account role.");
+        toast.info(t("auth.signInPage.redirectUpdated"));
       }
 
       router.push(getDashboardPathByRole(resolvedUserType));
@@ -158,7 +160,7 @@ export function SignInClient() {
       const errorMessage =
         error?.data?.message ||
         error?.message ||
-        "Login failed. Please try again.";
+        t("auth.signInPage.failed");
       toast.error(errorMessage);
 
       // Set validation errors if available
@@ -195,7 +197,7 @@ export function SignInClient() {
               className="flex items-center gap-1 text-gray-600 hover:text-plp-purple transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
-              Back to Home
+              {t("auth.signInPage.backHome")}
             </Link>
           </div>
         </header>
@@ -206,16 +208,16 @@ export function SignInClient() {
             <Card className="shadow-xl border-0">
               <CardHeader className="space-y-2 pb-6">
                 <CardTitle className="text-2xl font-bold text-center">
-                  Sign In
+                  {t("auth.signInPage.title")}
                 </CardTitle>
                 <CardDescription className="text-center">
-                  Sign in as{" "}
+                  {t("auth.signInPage.signInAs")} {" "}
                   <span className="font-semibold capitalize text-gray-900">
                     {userType === "admin"
-                      ? "Administrator"
+                      ? t("auth.signInPage.roles.admin")
                       : userType === "pao"
-                      ? "Property Acquisition Officer"
-                      : userType}
+                      ? t("auth.signInPage.roles.pao")
+                      : userType === "agent" ? t("auth.signInPage.roles.agent") : t("auth.signInPage.roles.customer")}
                   </span>
                 </CardDescription>
               </CardHeader>
@@ -226,7 +228,7 @@ export function SignInClient() {
                   <div className="space-y-2">
                     <Label htmlFor="email" className="flex items-center gap-2">
                       <Mail className="w-4 h-4 text-plp-purple" />
-                      Email Address
+                      {t("auth.signInPage.email")}
                     </Label>
                     <Input
                       id="email"
@@ -252,13 +254,13 @@ export function SignInClient() {
                         className="flex items-center gap-2"
                       >
                         <Lock className="w-4 h-4 text-plp-purple" />
-                        Password
+                        {t("auth.signInPage.password")}
                       </Label>
                       <Link
                         href="/auth/forgot-password"
                         className="text-sm text-plp-purple hover:underline"
                       >
-                        Forgot?
+                        {t("auth.signInPage.forgot")}
                       </Link>
                     </div>
                     <div className="relative">
@@ -309,7 +311,7 @@ export function SignInClient() {
                       htmlFor="rememberMe"
                       className="text-sm text-gray-600 cursor-pointer hover:text-gray-900"
                     >
-                      Remember me
+                      {t("auth.signInPage.rememberMe")}
                     </label>
                   </div>
 
@@ -319,32 +321,32 @@ export function SignInClient() {
                     disabled={isLoading}
                     className="w-full btn-primary"
                   >
-                    {isLoading ? "Signing in..." : "Sign In"}
+                    {isLoading ? t("auth.signInPage.submitting") : t("auth.signInPage.title")}
                   </Button>
                 </form>
 
                 {/* Divider */}
                 <div className="my-6 flex items-center gap-4">
                   <div className="flex-1 h-px bg-gray-200" />
-                  <span className="text-sm text-gray-500">or</span>
+                  <span className="text-sm text-gray-500">{t("auth.signInPage.or")}</span>
                   <div className="flex-1 h-px bg-gray-200" />
                 </div>
 
                 {/* Sign Up Link */}
                 <p className="text-center text-sm text-gray-600">
-                  Don&apos;t have an account?{" "}
+                  {t("auth.signInPage.noAccount")}{" "}
                   <Link
                     href={`/auth/signup?type=${userType}`}
                     className="font-semibold text-plp-purple hover:underline"
                   >
-                    Sign up here
+                    {t("auth.signInPage.signUp")}
                   </Link>
                 </p>
 
                 {/* Type Selector */}
                 <div className="mt-6 pt-6 border-t space-y-2">
                   <p className="text-xs text-gray-500 font-medium">
-                    Sign in as different user type:
+                    {t("auth.signInPage.switchType")}
                   </p>
                   <div className="flex gap-2">
                     <Link
@@ -355,7 +357,7 @@ export function SignInClient() {
                           : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                       }`}
                     >
-                      Customer
+                      {t("auth.signInPage.roles.customer")}
                     </Link>
                     <Link
                       href="/auth/signin?type=agent"
@@ -366,7 +368,7 @@ export function SignInClient() {
                       }`}
                     >
                       <MapPin className="w-3 h-3 inline mr-1" />
-                      Agent
+                      {t("auth.signInPage.roles.agent")}
                     </Link>
                     <Link
                       href="/auth/signin?type=admin"
@@ -376,7 +378,7 @@ export function SignInClient() {
                           : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                       }`}
                     >
-                      Admin
+                      {t("auth.signInPage.roles.admin")}
                     </Link>
                     <Link
                       href="/auth/signin?type=pao"
@@ -386,7 +388,7 @@ export function SignInClient() {
                           : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                       }`}
                     >
-                      PAO
+                      {t("auth.signInPage.roles.pao")}
                     </Link>
                   </div>
                 </div>

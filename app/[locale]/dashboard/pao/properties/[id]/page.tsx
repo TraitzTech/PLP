@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
+import { useTranslations } from "@/components/translation-provider";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,6 +38,7 @@ function normalizePropertyTypes(response: unknown): PropertyType[] {
 
 export default function PaoPropertyDetailPage() {
   const router = useRouter();
+  const t = useTranslations();
   const params = useParams();
   const rawId = params?.id;
   const propertyId = Array.isArray(rawId) ? rawId[0] : rawId;
@@ -76,12 +78,12 @@ export default function PaoPropertyDetailPage() {
       setPropertyTypes(normalizePropertyTypes(typeResponse));
     } catch (error: any) {
       console.error("Error loading property:", error);
-      toast.error(error?.message || "Failed to load this property");
+      toast.error(error?.message || t("dashboard.pao.properties.errors.loadFailed"));
       setFailed(true);
     } finally {
       setLoading(false);
     }
-  }, [propertyId]);
+  }, [propertyId, t]);
 
   useEffect(() => {
     loadAll();
@@ -93,7 +95,7 @@ export default function PaoPropertyDetailPage() {
 
     const result = buildPropertyPayload(values);
     if ("error" in result) {
-      toast.error(result.error);
+      toast.error(t(result.error));
       return;
     }
 
@@ -106,12 +108,12 @@ export default function PaoPropertyDetailPage() {
       setValues(propertyToFormValues(updated));
       toast.success(
         wasNeedingCorrection
-          ? "Resubmitted for review — an admin will verify it again."
-          : "Property updated"
+          ? t("dashboard.pao.properties.form.resubmitted")
+          : t("dashboard.pao.properties.form.updated")
       );
     } catch (error: any) {
       console.error("Error updating property:", error);
-      toast.error(error?.message || "Failed to update the property");
+      toast.error(error?.message || t("dashboard.pao.properties.form.updateFailed"));
     } finally {
       setSaving(false);
     }
@@ -127,9 +129,7 @@ export default function PaoPropertyDetailPage() {
     setUploading(true);
     try {
       await paoService.uploadPropertyImages(propertyId, selectedFiles);
-      toast.success(
-        `${selectedFiles.length} photo${selectedFiles.length === 1 ? "" : "s"} uploaded`
-      );
+      toast.success(t("dashboard.pao.properties.form.photosUploaded", { count: selectedFiles.length }));
       setSelectedFiles([]);
       if (fileInputRef.current) fileInputRef.current.value = "";
       // Refresh so the new photos show up in the grid.
@@ -137,7 +137,7 @@ export default function PaoPropertyDetailPage() {
       setProperty(refreshed);
     } catch (error: any) {
       console.error("Error uploading property images:", error);
-      toast.error(error?.message || "Failed to upload photos");
+      toast.error(error?.message || t("dashboard.pao.properties.form.uploadFailed"));
     } finally {
       setUploading(false);
     }
@@ -151,9 +151,9 @@ export default function PaoPropertyDetailPage() {
     try {
       const updated = await paoService.updateAvailability(propertyId, availabilityStatus);
       setProperty(updated);
-      toast.success("Availability status updated");
+      toast.success(t("dashboard.pao.properties.form.availabilityUpdated"));
     } catch (error: any) {
-      toast.error(error?.message || "Could not update availability");
+      toast.error(error?.message || t("dashboard.pao.properties.form.availabilityUpdateFailed"));
     } finally {
       setSavingAvailability(false);
     }
@@ -165,11 +165,11 @@ export default function PaoPropertyDetailPage() {
         <div className="flex items-center gap-3">
           <Button variant="ghost" className="h-10 px-2" onClick={() => router.back()}>
             <ArrowLeft className="w-4 h-4 mr-1" />
-            Back
+            {t("dashboard.pao.landlordDetail.back")}
           </Button>
           <div className="min-w-0">
             <h1 className="text-2xl md:text-3xl font-bold text-gray-900 line-clamp-2">
-              {loading ? "Property" : property?.title || "Untitled property"}
+              {loading ? t("dashboard.pao.properties.form.detailTitleFallback") : property?.title || t("dashboard.pao.properties.untitledProperty")}
             </h1>
             {!loading && property ? (
               <div className="flex flex-wrap items-center gap-2 mt-2">
@@ -184,7 +184,7 @@ export default function PaoPropertyDetailPage() {
         </div>
 
         {failed && !loading ? (
-          <PaoErrorState message="We couldn't load this property." onRetry={loadAll} />
+          <PaoErrorState message={t("dashboard.pao.properties.errors.loadFailed")} onRetry={loadAll} />
         ) : loading ? (
           <div className="space-y-4">
             <Skeleton className="h-24 w-full" />
@@ -207,10 +207,10 @@ export default function PaoPropertyDetailPage() {
                 <CardContent className="p-4 flex gap-3">
                   <AlertTriangle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-red-900">This listing needs correction</p>
+                    <p className="font-semibold text-red-900">{t("dashboard.pao.properties.form.needsCorrection")}</p>
                     <p className="text-sm text-red-800 mt-1 whitespace-pre-line">
                       {property.verification_notes ||
-                        "Quality Assurance requested a correction. Contact an administrator to update the submission."}
+                        t("dashboard.pao.properties.form.correctionHelp")}
                     </p>
                   </div>
                 </CardContent>
@@ -222,7 +222,7 @@ export default function PaoPropertyDetailPage() {
                 <CardContent className="p-4 flex gap-3">
                   <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-amber-900">Rejected</p>
+                    <p className="font-semibold text-amber-900">{t("dashboard.pao.properties.form.rejected")}</p>
                     <p className="text-sm text-amber-800 mt-1 whitespace-pre-line">
                       {property.verification_notes}
                     </p>
@@ -236,7 +236,7 @@ export default function PaoPropertyDetailPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <User className="w-5 h-5" />
-                  Landlord
+                  {t("dashboard.pao.properties.form.landlord")}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -251,31 +251,31 @@ export default function PaoPropertyDetailPage() {
                     </div>
                     <Link href={`/dashboard/pao/landlords/${property.landlord.id}`}>
                       <Button variant="outline" className="h-10">
-                        View landlord
+                        {t("dashboard.pao.properties.form.viewLandlord")}
                       </Button>
                     </Link>
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-500">Landlord details unavailable.</p>
+                  <p className="text-sm text-gray-500">{t("dashboard.pao.properties.form.landlordUnavailable")}</p>
                 )}
                 {property.verified_at ? (
                   <p className="text-xs text-gray-500 mt-4">
-                    Verified on {formatDate(property.verified_at)}
+                    {t("dashboard.pao.properties.form.verifiedOn", { date: formatDate(property.verified_at) })}
                   </p>
                 ) : null}
               </CardContent>
             </Card>
 
             <Card>
-              <CardHeader><CardTitle>Availability</CardTitle></CardHeader>
+              <CardHeader><CardTitle>{t("dashboard.pao.properties.form.availability")}</CardTitle></CardHeader>
               <CardContent className="space-y-3">
-                <label htmlFor="pao-availability" className="text-sm font-medium">Listing availability status</label>
+                <label htmlFor="pao-availability" className="text-sm font-medium">{t("dashboard.pao.properties.form.availabilityLabel")}</label>
                 <select id="pao-availability" value={property.availability_status || "availability_pending"} onChange={(event) => handleAvailabilityChange(event.target.value)} disabled={savingAvailability} className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-                  <option value="available">Available</option>
-                  <option value="availability_pending">Availability Pending</option>
-                  <option value="rented">Rented</option>
-                  <option value="sold">Sold</option>
-                  <option value="unavailable">Unavailable</option>
+                  <option value="available">{t("dashboard.pao.ui.availabilityStatus.available")}</option>
+                  <option value="availability_pending">{t("dashboard.pao.ui.availabilityStatus.availabilityPending")}</option>
+                  <option value="rented">{t("dashboard.pao.ui.availabilityStatus.rented")}</option>
+                  <option value="sold">{t("dashboard.pao.ui.availabilityStatus.sold")}</option>
+                  <option value="unavailable">{t("dashboard.pao.ui.availabilityStatus.unavailable")}</option>
                 </select>
               </CardContent>
             </Card>
@@ -285,7 +285,7 @@ export default function PaoPropertyDetailPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <Camera className="w-5 h-5" />
-                  Photos ({images.length})
+                  {t("dashboard.pao.properties.form.photos", { count: images.length })}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -302,7 +302,7 @@ export default function PaoPropertyDetailPage() {
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
                               src={src}
-                              alt={image.alt_text || property.title || "Property photo"}
+                              alt={image.alt_text || property.title || t("dashboard.pao.properties.form.propertyPhotoAlt")}
                               className="w-full h-full object-cover"
                               loading="lazy"
                             />
@@ -317,24 +317,24 @@ export default function PaoPropertyDetailPage() {
                   </div>
                 ) : (
                   <p className="text-sm text-gray-500">
-                    No photos yet. Adding photos helps this listing get verified faster.
+                    {t("dashboard.pao.properties.form.noPhotos")}
                   </p>
                 )}
 
-                <p className="border-t pt-3 text-xs text-gray-500">Evidence is locked after submission. Contact an administrator or Quality Assurance reviewer if a correction is needed.</p>
+                <p className="border-t pt-3 text-xs text-gray-500">{t("dashboard.pao.properties.form.evidenceLocked")}</p>
               </CardContent>
             </Card>
 
             {property.videos?.length ? (
               <Card>
-                <CardHeader><CardTitle>Live property video</CardTitle></CardHeader>
+                <CardHeader><CardTitle>{t("dashboard.pao.properties.form.liveVideo")}</CardTitle></CardHeader>
                 <CardContent className="space-y-2">
                   {property.videos.map((video) => (
                     <div key={video.id} className="rounded-lg border p-3 text-sm">
-                      <p>{video.duration_seconds ? `${video.duration_seconds}s` : "Video"} · {video.capture_method === "camera" ? "Captured live on site" : "Submitted video"}</p>
+                      <p>{video.duration_seconds ? `${video.duration_seconds}s` : t("dashboard.pao.properties.form.video")} · {video.capture_method === "camera" ? t("dashboard.pao.properties.form.videoCapturedOnSite") : t("dashboard.pao.properties.form.videoSubmitted")}</p>
                     </div>
                   ))}
-                  <p className="text-xs text-gray-500">Submitted property evidence is read-only.</p>
+                  <p className="text-xs text-gray-500">{t("dashboard.pao.properties.form.evidenceReadOnly")}</p>
                 </CardContent>
               </Card>
             ) : null}
