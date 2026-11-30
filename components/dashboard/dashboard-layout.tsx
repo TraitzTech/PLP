@@ -18,6 +18,7 @@ import { Chrome as Home, Calendar, Heart, MessageSquare, Settings, User, LogOut,
 import { FileText } from 'lucide-react';
 import { toast } from 'sonner';
 import { authService } from '@/services/authService';
+import { clearToken } from '@/lib/authToken';
 import { NotificationDropdown } from './notification-dropdown';
 import { useTranslations } from '@/components/translation-provider';
 
@@ -288,11 +289,12 @@ export function DashboardLayout({ children, userType }: DashboardLayoutProps) {
     const handleLogout = async () => {
         try {
             await authService.logout();
-            toast.success(t('auth.loggedOut'));
-            router.push(`/${currentLocale}`);
         } catch (error) {
             console.error('Logout failed:', error);
-            toast.error(t('dashboard.messages.unauthorized'));
+        } finally {
+            clearToken();
+            toast.success(t('auth.loggedOut'));
+            router.replace(`/${currentLocale}`);
         }
     };
 

@@ -42,9 +42,13 @@ export const authService = {
     },
 
     async logout(): Promise<{ message: "Logged out successfully" }> {
-        const { data } = await apiClient.post<{ message: "Logged out successfully" }>("/logout");
-        clearToken();
-        return data;
+        try {
+            const { data } = await apiClient.post<{ message: "Logged out successfully" }>("/logout");
+            return data;
+        } finally {
+            // Local logout must complete even if the API token has expired or the network is unavailable.
+            clearToken();
+        }
     },
 
     async register(payload: RegisterRequest | FormData): Promise<RegisterResponse> {
