@@ -123,6 +123,7 @@ interface PaoPropertyFormProps {
   landlordDisabled?: boolean;
   evidenceContent?: React.ReactNode;
   canSubmit?: boolean;
+  submissionIssues?: string[];
 }
 
 export function PaoPropertyForm({
@@ -138,6 +139,7 @@ export function PaoPropertyForm({
   landlordDisabled = false,
   evidenceContent,
   canSubmit = true,
+  submissionIssues = [],
 }: PaoPropertyFormProps) {
   const t = useTranslations();
   const set = <K extends keyof PaoPropertyFormValues>(key: K, value: PaoPropertyFormValues[K]) =>
@@ -347,6 +349,14 @@ export function PaoPropertyForm({
           {submitting ? submittingLabel : submitLabel}
         </Button>
       </div>
+      {submissionIssues.length > 0 ? (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4" aria-live="polite">
+          <p className="mb-2 text-sm font-semibold text-amber-900">{t("dashboard.pao.properties.form.submissionChecklistTitle")}</p>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-amber-900">
+            {submissionIssues.map((issue) => <li key={issue}>{t(issue)}</li>)}
+          </ul>
+        </div>
+      ) : null}
     </form>
   );
 }

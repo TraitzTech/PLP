@@ -51,6 +51,15 @@ export default function NewPropertyClient() {
   const [gps, setGps] = useState<PaoGpsCapture | null>(null);
   const [submissionsToday, setSubmissionsToday] = useState(0);
 
+  const propertyValidation = buildPropertyPayload(values);
+  const submissionIssues: string[] = [];
+  if ("error" in propertyValidation) submissionIssues.push(propertyValidation.error);
+  if (photos.length < 3 || photos.length > 5) submissionIssues.push("dashboard.pao.properties.form.photosRequired");
+  if (!video || videoDuration < 10 || videoDuration > 45) submissionIssues.push("dashboard.pao.properties.form.videoRequired");
+  if (!gps) submissionIssues.push("dashboard.pao.properties.form.gpsRequired");
+  else if (gps.accuracy > 100) submissionIssues.push("dashboard.pao.properties.form.gpsAccuracy");
+  const canSubmit = submissionIssues.length === 0 && !submitting;
+
   const loadOptions = React.useCallback(async () => {
     setLoading(true);
     setFailed(false);
@@ -171,7 +180,8 @@ export default function NewPropertyClient() {
             submitLabel={t("dashboard.pao.properties.form.submit")}
             submittingLabel={t("dashboard.pao.properties.form.submitting")}
             onCancel={() => router.back()}
-            canSubmit={!submitting && photos.length >= 3 && photos.length <= 5 && Boolean(video) && videoDuration >= 10 && videoDuration <= 45 && Boolean(gps) && (gps?.accuracy ?? 101) <= 100 && !("error" in buildPropertyPayload(values))}
+            canSubmit={canSubmit}
+            submissionIssues={submissionIssues}
             evidenceContent={<PaoCaptureEvidence photos={photos} onPhotosChange={setPhotos} video={video} onVideoChange={setVideo} duration={videoDuration} onDurationChange={setVideoDuration} gps={gps} onGpsChange={setGps} />}
           />}
       </div>

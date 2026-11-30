@@ -1035,6 +1035,8 @@
       "photosRequired": "Capture three to five recent property photos.",
       "videoRequired": "Record a live camera video between 10 and 45 seconds.",
       "gpsRequired": "Capture an accurate GPS position (100 metres or better) at the property.",
+      "gpsAccuracy": "GPS accuracy is over 100 metres. Move to an area with a clearer signal and capture your location again.",
+      "submissionChecklistTitle": "Complete these items to enable submission:",
       "detailTitleFallback": "Property",
       "needsCorrection": "This listing needs correction",
       "correctionHelp": "Quality Assurance requested a correction. Contact an administrator to update the submission.",
