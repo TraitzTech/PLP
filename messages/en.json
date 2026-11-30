@@ -733,6 +733,290 @@
         "tasksVisits": "Tasks & Visits",
         "earnings": "Earnings",
         "more": "More"
+      },
+      "dashboard": {
+        "welcomeBack": "Welcome back, {name}!",
+        "acquisitionProgress": "Here's how your acquisition work is going.",
+        "kpi": {
+          "propertiesAcquired": "Properties Acquired",
+          "verified": "Verified",
+          "landlords": "Landlords",
+          "thisMonth": "This Month"
+        },
+        "targets": {
+          "title": "My Target",
+          "properties": "Properties",
+          "landlords": "Landlords",
+          "verifiedProperties": "Verified Properties",
+          "noTargets": "No targets set yet."
+        },
+        "todayTasks": {
+          "title": "Today's Tasks",
+          "viewAll": "View all",
+          "nothingScheduled": "Nothing scheduled for today. Nice work! 🎉"
+        },
+        "quickActions": {
+          "title": "Quick Actions",
+          "addProperty": "Add Property",
+          "addLandlord": "Add Landlord",
+          "recordVisit": "Record Visit",
+          "myEarnings": "My Earnings"
+        },
+        "taskSummary": {
+          "call_one": "Contact {count} landlord",
+          "call_other": "Contact {count} landlords",
+          "visit_one": "Visit {count} property",
+          "visit_other": "Visit {count} properties",
+          "verify_one": "Verify {count} property",
+          "verify_other": "Verify {count} properties",
+          "followUp_one": "Follow up with {count} lead",
+          "followUp_other": "Follow up with {count} leads",
+          "other_one": "{count} other task",
+          "other_other": "{count} other tasks"
+        },
+        "errors": {
+          "loadFailed": "We couldn't load your dashboard."
+        }
+      },
+      "tasks": {
+        "title": "Tasks & Visits",
+        "subtitle": "Everything on your plate today.",
+        "addTask": "Add Task",
+        "recordVisit": "Record Visit",
+        "todayTasks": "Today's Tasks",
+        "upcoming": "Upcoming",
+        "pastVisits": "Past Visits",
+        "noDueDate": "No due date",
+        "nothingForToday": "Nothing left for today",
+        "nothingForTodayDesc": "Add a task or record a visit to keep your day moving.",
+        "noVisitsYet": "No visits recorded yet",
+        "noVisitsYetDesc": "Record a visit right after you leave a property.",
+        "visitStatus": {
+          "completed": "Completed",
+          "followUp": "Follow up"
+        },
+        "taskDialog": {
+          "title": "Add Task",
+          "description": "Quickly note something you need to do.",
+          "typeLabel": "Type",
+          "titleLabel": "Title *",
+          "titlePlaceholder": "e.g. Call Mr. Ndi about the Bonapriso flat",
+          "landlordLabel": "Landlord",
+          "propertyLabel": "Property",
+          "dueDateLabel": "Due date",
+          "optional": "Optional",
+          "none": "None",
+          "cancel": "Cancel",
+          "adding": "Adding...",
+          "addTask": "Add Task",
+          "taskAdded": "Task added",
+          "addFailed": "Failed to add the task",
+          "titleRequired": "Please give the task a title."
+        },
+        "visitDialog": {
+          "title": "Record Visit",
+          "description": "Log the property you just visited.",
+          "existingProperty": "Existing property",
+          "notListedYet": "Not listed yet",
+          "propertyLabel": "Property",
+          "chooseProperty": "Choose one of your properties",
+          "propertyNameLabel": "Property name",
+          "propertyNamePlaceholder": "e.g. 3-bedroom near Bonamoussadi market",
+          "landlordLabel": "Landlord",
+          "dateLabel": "Date *",
+          "photosLabel": "Photos",
+          "photosSelected_one": "{count} photo selected",
+          "photosSelected_other": "{count} photos selected",
+          "notesLabel": "Notes",
+          "notesPlaceholder": "What happened during the visit?",
+          "statusLabel": "Status",
+          "statusCompleted": "Completed",
+          "statusFollowUp": "Follow up needed",
+          "cancel": "Cancel",
+          "saving": "Saving...",
+          "saveVisit": "Save Visit",
+          "visitRecorded": "Visit recorded",
+          "recordFailed": "Failed to record the visit",
+          "dateRequired": "Please pick the visit date.",
+          "chooseOrSwitch": "Choose a property, or switch to \"Not listed yet\".",
+          "nameRequired": "Please name the property you visited."
+        },
+        "taskTypes": {
+          "call": "📞 Call",
+          "visit": "📍 Visit",
+          "verify": "✅ Verify",
+          "followUp": "🔁 Follow up",
+          "other": "🗒️ Other"
+        },
+        "completing": "Task completed",
+        "completeFailed": "Failed to complete the task",
+        "errors": {
+          "loadFailed": "We couldn't load your tasks and visits."
+        }
+      },
+      "earnings": {
+        "title": "My Earnings",
+        "subtitle": "Bonuses you've earned from acquisitions.",
+        "filterByMonth": "Filter by month",
+        "showAllTime": "Show all time",
+        "selectedMonth": "Selected month",
+        "totalEarned": "Total earned",
+        "paid": "Paid",
+        "pending": "Pending",
+        "breakdown": "Breakdown",
+        "allEarnings": "All Earnings",
+        "noEarningsYet": "No earnings yet",
+        "noEarningsForMonth": "Nothing recorded for the selected month.",
+        "startEarning": "Acquire and verify properties to start earning bonuses.",
+        "earningTypes": {
+          "propertyBonus": "Property bonus",
+          "verificationBonus": "Verification bonus",
+          "otherBonus": "Other bonus"
+        },
+        "status": {
+          "paid": "Paid",
+          "pending": "Pending"
+        },
+        "errors": {
+          "loadFailed": "We couldn't load your earnings."
+        }
+      },
+      "landlords": {
+        "title": "Landlords",
+        "subtitle": "The property owners you work with.",
+        "addLandlord": "Add Landlord",
+        "searchPlaceholder": "Search by name, phone or city",
+        "noLandlordsYet": "No landlords yet",
+        "noLandlordsDesc": "Add a landlord first — you'll link properties to them.",
+        "noMatches": "No matches",
+        "noMatchesDesc": "Try a different search term.",
+        "property_one": "property",
+        "property_other": "properties",
+        "errors": {
+          "loadFailed": "We couldn't load your landlords."
+        }
+      },
+      "landlordNew": {
+        "title": "Add Landlord",
+        "subtitle": "Name and phone are all you need to get started.",
+        "back": "Back",
+        "submit": "Add Landlord",
+        "submitting": "Adding...",
+        "cancel": "Cancel",
+        "added": "Landlord added",
+        "addFailed": "Failed to add the landlord",
+        "duplicatePhone": "This landlord phone number is already registered."
+      },
+      "landlordDetail": {
+        "back": "Back",
+        "propertiesTitle": "Properties ({count})",
+        "add": "Add",
+        "addPropertyForLandlord": "Add Property for this landlord",
+        "noPropertiesYet": "No properties for this landlord yet",
+        "untitledProperty": "Untitled property",
+        "submit": "Save changes",
+        "submitting": "Saving...",
+        "updated": "Landlord updated",
+        "updateFailed": "Failed to update the landlord",
+        "loadFailed": "We couldn't load this landlord."
+      },
+      "properties": {
+        "title": "My Properties",
+        "subtitle": "Properties you have acquired for the platform.",
+        "addProperty": "Add Property",
+        "filters": {
+          "all": "All",
+          "pending": "Pending",
+          "verified": "Verified",
+          "needsFix": "Needs fix"
+        },
+        "noPropertiesYet": "No properties yet",
+        "noPropertiesYetDesc": "Add your first property to start earning acquisition bonuses.",
+        "nothingInFilter": "Nothing in this filter",
+        "nothingInFilterDesc": "Try a different filter to see your other properties.",
+        "untitledProperty": "Untitled property",
+        "errors": {
+          "loadFailed": "We couldn't load your properties."
+        }
+      },
+      "more": {
+        "title": "More",
+        "subtitle": "Everything else in one place.",
+        "links": {
+          "myProfile": "My Profile",
+          "myProfileDesc": "Your details, staff code and territory",
+          "messages": "Messages",
+          "messagesDesc": "Conversations with the team",
+          "notifications": "Notifications",
+          "notificationsDesc": "Updates on your listings and tasks",
+          "support": "Support",
+          "supportDesc": "Get help from the PLP team",
+          "settings": "Settings",
+          "settingsDesc": "Password and account preferences"
+        },
+        "comingSoon": {
+          "label": "Coming soon",
+          "training": "Training",
+          "marketing": "Marketing Materials",
+          "reports": "Reports"
+        }
+      },
+      "profile": {
+        "title": "My Profile",
+        "back": "Back",
+        "detailsTitle": "My details",
+        "nameLabel": "Name *",
+        "emailLabel": "Email",
+        "emailHint": "Contact an admin if your email needs to change.",
+        "phoneLabel": "Phone",
+        "phonePlaceholder": "+237 6XX XXX XXX",
+        "regionLabel": "Region",
+        "cityLabel": "City",
+        "bioLabel": "Bio",
+        "bioPlaceholder": "A short introduction (optional)",
+        "saving": "Saving...",
+        "saveChanges": "Save changes",
+        "profileUpdated": "Profile updated",
+        "profileUpdateFailed": "Failed to update your profile",
+        "nameRequired": "Name is required.",
+        "changePasswordTitle": "Change password",
+        "currentPasswordLabel": "Current password",
+        "newPasswordLabel": "New password",
+        "confirmPasswordLabel": "Confirm new password",
+        "updating": "Updating...",
+        "updatePassword": "Update password",
+        "passwordChanged": "Password changed",
+        "passwordChangeFailed": "Failed to change your password",
+        "passwordRequired": "Please fill in both password fields.",
+        "passwordMismatch": "The new passwords don't match.",
+        "loadFailed": "We couldn't load your profile."
+      },
+      "ui": {
+        "tryAgain": "Try again",
+        "verificationStatus": {
+          "verified": "Quality Approved",
+          "physicallyVerified": "Physically Verified",
+          "advertiserVerified": "Advertiser Verified",
+          "documentChecked": "Document Checked",
+          "pending": "Pending verification ⏳",
+          "needsCorrection": "Needs correction ⚠️",
+          "rejected": "Rejected"
+        },
+        "availabilityStatus": {
+          "available": "Available",
+          "availabilityPending": "Availability Pending",
+          "rented": "Rented",
+          "sold": "Sold",
+          "unavailable": "Unavailable"
+        },
+        "taskTypes": {
+          "call": "Call",
+          "visit": "Visit",
+          "verify": "Verify",
+          "followUp": "Follow up",
+          "other": "Other"
+        },
+        "contactVerified": "Contact verified"
       }
     },
     "agent": {

@@ -733,6 +733,290 @@
         "tasksVisits": "Tâches et Visites",
         "earnings": "Revenus",
         "more": "Plus"
+      },
+      "dashboard": {
+        "welcomeBack": "Bienvenue, {name} !",
+        "acquisitionProgress": "Voici l'avancement de votre travail d'acquisition.",
+        "kpi": {
+          "propertiesAcquired": "Propriétés Acquises",
+          "verified": "Vérifiées",
+          "landlords": "Propriétaires",
+          "thisMonth": "Ce Mois"
+        },
+        "targets": {
+          "title": "Mon Objectif",
+          "properties": "Propriétés",
+          "landlords": "Propriétaires",
+          "verifiedProperties": "Propriétés Vérifiées",
+          "noTargets": "Aucun objectif défini."
+        },
+        "todayTasks": {
+          "title": "Tâches du Jour",
+          "viewAll": "Tout voir",
+          "nothingScheduled": "Rien de prévu pour aujourd'hui. Bon travail ! 🎉"
+        },
+        "quickActions": {
+          "title": "Actions Rapides",
+          "addProperty": "Ajouter une Propriété",
+          "addLandlord": "Ajouter un Propriétaire",
+          "recordVisit": "Enregistrer une Visite",
+          "myEarnings": "Mes Revenus"
+        },
+        "taskSummary": {
+          "call_one": "Contacter {count} propriétaire",
+          "call_other": "Contacter {count} propriétaires",
+          "visit_one": "Visiter {count} propriété",
+          "visit_other": "Visiter {count} propriétés",
+          "verify_one": "Vérifier {count} propriété",
+          "verify_other": "Vérifier {count} propriétés",
+          "followUp_one": "Faire un suivi avec {count} prospect",
+          "followUp_other": "Faire un suivi avec {count} prospects",
+          "other_one": "{count} autre tâche",
+          "other_other": "{count} autres tâches"
+        },
+        "errors": {
+          "loadFailed": "Impossible de charger votre tableau de bord."
+        }
+      },
+      "tasks": {
+        "title": "Tâches et Visites",
+        "subtitle": "Tout ce que vous avez à faire aujourd'hui.",
+        "addTask": "Ajouter une Tâche",
+        "recordVisit": "Enregistrer une Visite",
+        "todayTasks": "Tâches du Jour",
+        "upcoming": "À Venir",
+        "pastVisits": "Visites Passées",
+        "noDueDate": "Pas d'échéance",
+        "nothingForToday": "Rien de prévu pour aujourd'hui",
+        "nothingForTodayDesc": "Ajoutez une tâche ou enregistrez une visite pour avancer.",
+        "noVisitsYet": "Aucune visite enregistrée",
+        "noVisitsYetDesc": "Enregistrez une visite juste après avoir quitté un bien.",
+        "visitStatus": {
+          "completed": "Complétée",
+          "followUp": "Suivi requis"
+        },
+        "taskDialog": {
+          "title": "Ajouter une Tâche",
+          "description": "Notez rapidement quelque chose à faire.",
+          "typeLabel": "Type",
+          "titleLabel": "Titre *",
+          "titlePlaceholder": "ex. Appeler M. Ndi à propos de l'appartement Bonapriso",
+          "landlordLabel": "Propriétaire",
+          "propertyLabel": "Propriété",
+          "dueDateLabel": "Date d'échéance",
+          "optional": "Optionnel",
+          "none": "Aucun",
+          "cancel": "Annuler",
+          "adding": "Ajout en cours...",
+          "addTask": "Ajouter la Tâche",
+          "taskAdded": "Tâche ajoutée",
+          "addFailed": "Impossible d'ajouter la tâche",
+          "titleRequired": "Veuillez donner un titre à la tâche."
+        },
+        "visitDialog": {
+          "title": "Enregistrer une Visite",
+          "description": "Notez le bien que vous venez de visiter.",
+          "existingProperty": "Propriété existante",
+          "notListedYet": "Pas encore répertoriée",
+          "propertyLabel": "Propriété",
+          "chooseProperty": "Choisir l'une de vos propriétés",
+          "propertyNameLabel": "Nom de la propriété",
+          "propertyNamePlaceholder": "ex. 3 chambres près du marché Bonamoussadi",
+          "landlordLabel": "Propriétaire",
+          "dateLabel": "Date *",
+          "photosLabel": "Photos",
+          "photosSelected_one": "{count} photo sélectionnée",
+          "photosSelected_other": "{count} photos sélectionnées",
+          "notesLabel": "Notes",
+          "notesPlaceholder": "Que s'est-il passé lors de la visite ?",
+          "statusLabel": "Statut",
+          "statusCompleted": "Complétée",
+          "statusFollowUp": "Suivi requis",
+          "cancel": "Annuler",
+          "saving": "Enregistrement...",
+          "saveVisit": "Enregistrer la Visite",
+          "visitRecorded": "Visite enregistrée",
+          "recordFailed": "Impossible d'enregistrer la visite",
+          "dateRequired": "Veuillez choisir la date de visite.",
+          "chooseOrSwitch": "Choisissez une propriété, ou passez à \"Pas encore répertoriée\".",
+          "nameRequired": "Veuillez nommer la propriété visitée."
+        },
+        "taskTypes": {
+          "call": "📞 Appel",
+          "visit": "📍 Visite",
+          "verify": "✅ Vérifier",
+          "followUp": "🔁 Suivi",
+          "other": "🗒️ Autre"
+        },
+        "completing": "Tâche complétée",
+        "completeFailed": "Impossible de compléter la tâche",
+        "errors": {
+          "loadFailed": "Impossible de charger vos tâches et visites."
+        }
+      },
+      "earnings": {
+        "title": "Mes Revenus",
+        "subtitle": "Primes gagnées grâce à vos acquisitions.",
+        "filterByMonth": "Filtrer par mois",
+        "showAllTime": "Tout afficher",
+        "selectedMonth": "Mois sélectionné",
+        "totalEarned": "Total gagné",
+        "paid": "Payé",
+        "pending": "En attente",
+        "breakdown": "Détail",
+        "allEarnings": "Tous les Revenus",
+        "noEarningsYet": "Aucun revenu pour l'instant",
+        "noEarningsForMonth": "Rien d'enregistré pour ce mois.",
+        "startEarning": "Acquérez et vérifiez des propriétés pour commencer à gagner des primes.",
+        "earningTypes": {
+          "propertyBonus": "Prime d'acquisition",
+          "verificationBonus": "Prime de vérification",
+          "otherBonus": "Autre prime"
+        },
+        "status": {
+          "paid": "Payé",
+          "pending": "En attente"
+        },
+        "errors": {
+          "loadFailed": "Impossible de charger vos revenus."
+        }
+      },
+      "landlords": {
+        "title": "Propriétaires",
+        "subtitle": "Les propriétaires avec qui vous travaillez.",
+        "addLandlord": "Ajouter un Propriétaire",
+        "searchPlaceholder": "Rechercher par nom, téléphone ou ville",
+        "noLandlordsYet": "Aucun propriétaire pour l'instant",
+        "noLandlordsDesc": "Ajoutez d'abord un propriétaire — vous y lierez des propriétés.",
+        "noMatches": "Aucun résultat",
+        "noMatchesDesc": "Essayez un autre terme de recherche.",
+        "property_one": "propriété",
+        "property_other": "propriétés",
+        "errors": {
+          "loadFailed": "Impossible de charger vos propriétaires."
+        }
+      },
+      "landlordNew": {
+        "title": "Ajouter un Propriétaire",
+        "subtitle": "Le nom et le téléphone suffisent pour commencer.",
+        "back": "Retour",
+        "submit": "Ajouter le Propriétaire",
+        "submitting": "Ajout en cours...",
+        "cancel": "Annuler",
+        "added": "Propriétaire ajouté",
+        "addFailed": "Impossible d'ajouter le propriétaire",
+        "duplicatePhone": "Ce numéro de téléphone est déjà enregistré."
+      },
+      "landlordDetail": {
+        "back": "Retour",
+        "propertiesTitle": "Propriétés ({count})",
+        "add": "Ajouter",
+        "addPropertyForLandlord": "Ajouter une propriété pour ce propriétaire",
+        "noPropertiesYet": "Aucune propriété pour ce propriétaire",
+        "untitledProperty": "Propriété sans titre",
+        "submit": "Enregistrer les modifications",
+        "submitting": "Enregistrement...",
+        "updated": "Propriétaire mis à jour",
+        "updateFailed": "Impossible de mettre à jour le propriétaire",
+        "loadFailed": "Impossible de charger ce propriétaire."
+      },
+      "properties": {
+        "title": "Mes Propriétés",
+        "subtitle": "Propriétés que vous avez acquises pour la plateforme.",
+        "addProperty": "Ajouter une Propriété",
+        "filters": {
+          "all": "Toutes",
+          "pending": "En attente",
+          "verified": "Vérifiées",
+          "needsFix": "À corriger"
+        },
+        "noPropertiesYet": "Aucune propriété pour l'instant",
+        "noPropertiesYetDesc": "Ajoutez votre première propriété pour commencer à gagner des primes.",
+        "nothingInFilter": "Aucun résultat pour ce filtre",
+        "nothingInFilterDesc": "Essayez un autre filtre pour voir vos autres propriétés.",
+        "untitledProperty": "Propriété sans titre",
+        "errors": {
+          "loadFailed": "Impossible de charger vos propriétés."
+        }
+      },
+      "more": {
+        "title": "Plus",
+        "subtitle": "Tout le reste en un seul endroit.",
+        "links": {
+          "myProfile": "Mon Profil",
+          "myProfileDesc": "Vos informations, code personnel et territoire",
+          "messages": "Messages",
+          "messagesDesc": "Conversations avec l'équipe",
+          "notifications": "Notifications",
+          "notificationsDesc": "Mises à jour sur vos annonces et tâches",
+          "support": "Support",
+          "supportDesc": "Obtenir de l'aide de l'équipe PLP",
+          "settings": "Paramètres",
+          "settingsDesc": "Mot de passe et préférences du compte"
+        },
+        "comingSoon": {
+          "label": "Bientôt disponible",
+          "training": "Formation",
+          "marketing": "Matériaux Marketing",
+          "reports": "Rapports"
+        }
+      },
+      "profile": {
+        "title": "Mon Profil",
+        "back": "Retour",
+        "detailsTitle": "Mes informations",
+        "nameLabel": "Nom *",
+        "emailLabel": "E-mail",
+        "emailHint": "Contactez un administrateur si votre e-mail doit changer.",
+        "phoneLabel": "Téléphone",
+        "phonePlaceholder": "+237 6XX XXX XXX",
+        "regionLabel": "Région",
+        "cityLabel": "Ville",
+        "bioLabel": "Bio",
+        "bioPlaceholder": "Une courte présentation (optionnel)",
+        "saving": "Enregistrement...",
+        "saveChanges": "Enregistrer les modifications",
+        "profileUpdated": "Profil mis à jour",
+        "profileUpdateFailed": "Impossible de mettre à jour votre profil",
+        "nameRequired": "Le nom est obligatoire.",
+        "changePasswordTitle": "Changer le mot de passe",
+        "currentPasswordLabel": "Mot de passe actuel",
+        "newPasswordLabel": "Nouveau mot de passe",
+        "confirmPasswordLabel": "Confirmer le nouveau mot de passe",
+        "updating": "Mise à jour...",
+        "updatePassword": "Mettre à jour le mot de passe",
+        "passwordChanged": "Mot de passe modifié",
+        "passwordChangeFailed": "Impossible de changer votre mot de passe",
+        "passwordRequired": "Veuillez remplir les deux champs de mot de passe.",
+        "passwordMismatch": "Les nouveaux mots de passe ne correspondent pas.",
+        "loadFailed": "Impossible de charger votre profil."
+      },
+      "ui": {
+        "tryAgain": "Réessayer",
+        "verificationStatus": {
+          "verified": "Qualité Approuvée",
+          "physicallyVerified": "Vérifié Physiquement",
+          "advertiserVerified": "Vérifié par l'Annonceur",
+          "documentChecked": "Document Vérifié",
+          "pending": "Vérification en attente ⏳",
+          "needsCorrection": "Correction requise ⚠️",
+          "rejected": "Rejeté"
+        },
+        "availabilityStatus": {
+          "available": "Disponible",
+          "availabilityPending": "Disponibilité en attente",
+          "rented": "Loué",
+          "sold": "Vendu",
+          "unavailable": "Indisponible"
+        },
+        "taskTypes": {
+          "call": "Appel",
+          "visit": "Visite",
+          "verify": "Vérifier",
+          "followUp": "Suivi",
+          "other": "Autre"
+        },
+        "contactVerified": "Contact vérifié"
       }
     },
     "agent": {

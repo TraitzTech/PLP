@@ -82,7 +82,7 @@ export function PropertyCategories() {
     })[]
   >([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [hasError, setHasError] = useState(false);
 
   const locale = React.useMemo(() => {
     const first = pathname?.split("/").filter(Boolean)[0];
@@ -90,39 +90,48 @@ export function PropertyCategories() {
   }, [pathname]);
 
   useEffect(() => {
+    let cancelled = false;
+
     const fetchPropertyTypes = async () => {
       try {
         setIsLoading(true);
         const types = await propertyTypeService.getAllPropertyTypes();
+        if (cancelled) return;
 
-        // Map property types with their config and limit to 8
-        const categoriesWithConfig = types
-          .slice(0, 6) // Limit to 6 property types
-          .map((type) => ({
-            ...type,
-            icon:
-              propertyTypeConfig[type.name.toLowerCase()]?.icon || Building2,
-            image:
-              propertyTypeConfig[type.name.toLowerCase()]?.image ||
-              "https://images.pexels.com/photos/261102/pexels-photo-261102.jpeg?auto=compress&cs=tinysrgb&w=720&h=520&fit=crop&q=75",
-            color:
-              propertyTypeConfig[type.name.toLowerCase()]?.color ||
-              "plp-purple",
-          }));
+        // Limit to 6 property types and pair with UI icons/images
+        const categoriesWithConfig = (Array.isArray(types) ? types : [])
+          .slice(0, 6)
+          .map((type) => {
+            const config = propertyTypeConfig[type.name.toLowerCase()];
+            return {
+              ...type,
+              icon: config?.icon || Building2,
+              image:
+                config?.image ||
+                "https://images.pexels.com/photos/261102/pexels-photo-261102.jpeg?auto=compress&cs=tinysrgb&w=720&h=520&fit=crop&q=75",
+              color: config?.color || "plp-purple",
+            };
+          });
 
         setCategories(categoriesWithConfig);
-        setError(null);
+        setHasError(false);
       } catch (err) {
+        if (cancelled) return;
         console.error("Error fetching property types:", err);
-        setError(t("categories.error", "Failed to load property types"));
+        setHasError(true);
         setCategories([]);
       } finally {
-        setIsLoading(false);
+        if (!cancelled) {
+          setIsLoading(false);
+        }
       }
     };
 
     fetchPropertyTypes();
-  }, [t]);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <section className="py-20 bg-gray-50">
@@ -145,9 +154,11 @@ export function PropertyCategories() {
               <CategoryCardSkeleton key={i} />
             ))}
           </div>
-        ) : error ? (
+        ) : hasError ? (
           <div className="text-center py-12">
-            <p className="text-red-600 text-lg">{error}</p>
+            <p className="text-red-600 text-lg">
+              {t("categories.error", "Failed to load property types")}
+            </p>
           </div>
         ) : categories.length === 0 ? (
           <div className="text-center py-12">

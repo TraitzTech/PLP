@@ -57,6 +57,7 @@ class SettingsService {
   private static cacheTime: number = 0;
   private static cacheIsComplete: boolean = false;
   private static CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+  private static inFlight = new Map<string, Promise<PublicSettings>>();
 
   /**
    * Fetch public settings from the backend
@@ -83,40 +84,48 @@ class SettingsService {
       }
     }
 
-    try {
-      const params = new URLSearchParams();
-      if (keys && keys.length > 0) {
-        params.append('keys', keys.join(','));
-      }
+    const requestKey = keys && keys.length > 0 ? [...keys].sort().join(',') : '__all__';
+    const existingRequest = SettingsService.inFlight.get(requestKey);
+    if (existingRequest) {
+      return existingRequest;
+    }
 
-      const response = await apiClient.get(`/public/settings${params.toString() ? '?' + params : ''}`);
-
-      if (response.data && response.data.data) {
-        const settings = response.data.data as PublicSettings;
-
-        // Key-filtered requests return partial payloads, so merge into cache.
+    const key = requestKey; // capture for closure
+    const fetchPromise: Promise<PublicSettings> = (async () => {
+      try {
+        const params = new URLSearchParams();
         if (keys && keys.length > 0) {
-          SettingsService.cache = { ...SettingsService.cache, ...settings };
-        } else {
-          SettingsService.cache = settings;
-          SettingsService.cacheIsComplete = true;
+          params.append('keys', keys.join(','));
         }
 
-        SettingsService.cacheTime = now;
+        const response = await apiClient.get(`/public/settings${params.toString() ? '?' + params : ''}`);
+
+        if (response.data && response.data.data) {
+          const settings = response.data.data as PublicSettings;
+
+          // Key-filtered requests return partial payloads, so merge into cache.
+          if (keys && keys.length > 0) {
+            SettingsService.cache = { ...SettingsService.cache, ...settings };
+          } else {
+            SettingsService.cache = settings;
+            SettingsService.cacheIsComplete = true;
+          }
+
+          SettingsService.cacheTime = Date.now();
+          return SettingsService.cache;
+        }
+
         return SettingsService.cache;
-      }
-
-      return SettingsService.cache;
-    } catch (error) {
-      console.error('Failed to fetch public settings:', error);
-
-      // Fall back to whatever cache is available to avoid sudden blank UI.
-      if (keys && keys.length > 0) {
+      } catch (error) {
+        console.error('Failed to fetch public settings:', error);
         return SettingsService.cache;
+      } finally {
+        SettingsService.inFlight.delete(key);
       }
+    })();
 
-      return SettingsService.cache;
-    }
+    SettingsService.inFlight.set(requestKey, fetchPromise);
+    return fetchPromise;
   }
 
   /**
@@ -150,6 +159,7 @@ class SettingsService {
     SettingsService.cache = {};
     SettingsService.cacheTime = 0;
     SettingsService.cacheIsComplete = false;
+    SettingsService.inFlight.clear();
   }
 }
 

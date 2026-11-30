@@ -16,9 +16,11 @@ const BASE_URL = "/property-types";
 // wiring beyond the mutations already in this file.
 const CACHE_TTL_MS = 5 * 60 * 1000;
 let unfilteredCache: { data: PropertyType[]; expiresAt: number } | null = null;
+let inFlightUnfiltered: Promise<PropertyType[]> | null = null;
 
 function invalidateCache() {
   unfilteredCache = null;
+  inFlightUnfiltered = null;
 }
 
 export const propertyTypeService = {
@@ -37,18 +39,31 @@ export const propertyTypeService = {
       return unfilteredCache.data;
     }
 
-    const response = await apiClient.get<PropertyType[]>(
-      BASE_URL,
-      { params }
-    );
-    // API returns array directly, not wrapped
-    const data = response.data;
-
-    if (isCacheable) {
-      unfilteredCache = { data, expiresAt: Date.now() + CACHE_TTL_MS };
+    if (isCacheable && inFlightUnfiltered) {
+      return inFlightUnfiltered;
     }
 
-    return data;
+    const request = apiClient
+      .get<PropertyType[]>(BASE_URL, { params })
+      .then((response) => {
+        // API returns array directly, not wrapped
+        const data = response.data;
+        if (isCacheable && inFlightUnfiltered === request) {
+          unfilteredCache = { data, expiresAt: Date.now() + CACHE_TTL_MS };
+        }
+        return data;
+      })
+      .finally(() => {
+        if (isCacheable && inFlightUnfiltered === request) {
+          inFlightUnfiltered = null;
+        }
+      });
+
+    if (isCacheable) {
+      inFlightUnfiltered = request;
+    }
+
+    return request;
   },
 
   /**
