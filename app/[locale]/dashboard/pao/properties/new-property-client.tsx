@@ -48,8 +48,8 @@ export default function NewPropertyClient() {
   const [video, setVideo] = useState<File | null>(null);
   const [videoDuration, setVideoDuration] = useState(0);
   const [gps, setGps] = useState<PaoGpsCapture | null>(null);
-  const [submissionsToday, setSubmissionsToday] = useState(0);
-  const [dailyLimit, setDailyLimit] = useState(3);
+  const [submissionsToday, setSubmissionsToday] = useState<number | null>(null);
+  const [dailyLimit, setDailyLimit] = useState<number | null>(null);
 
   const propertyValidation = buildPropertyPayload(values);
   const submissionIssues: string[] = [];
@@ -64,15 +64,23 @@ export default function NewPropertyClient() {
     setLoading(true);
     setFailed(false);
     try {
-      const [landlordList, typeResponse, dailySubmissionLimit] = await Promise.all([
+      const [landlordList, typeResponse] = await Promise.all([
         paoService.getLandlords(),
         propertyTypeService.getAllPropertyTypes(),
-        paoService.getDailyPropertyLimit(),
       ]);
       setLandlords(Array.isArray(landlordList) ? landlordList : []);
       setPropertyTypes(normalizePropertyTypes(typeResponse));
-      setSubmissionsToday(dailySubmissionLimit.submissions_today);
-      setDailyLimit(dailySubmissionLimit.daily_limit);
+      try {
+        const dailySubmissionLimit = await paoService.getDailyPropertyLimit();
+        setSubmissionsToday(dailySubmissionLimit.submissions_today);
+        setDailyLimit(dailySubmissionLimit.daily_limit);
+      } catch (error) {
+        // The server still enforces the configured quota during property creation.
+        // A missing quota endpoint must not make the rest of the registration form unusable.
+        console.warn("PAO daily property limit could not be loaded; the API will enforce it on submit.", error);
+        setSubmissionsToday(null);
+        setDailyLimit(null);
+      }
     } catch (error: any) {
       console.error("Error loading property form options:", error);
       toast.error(error?.message || t("dashboard.pao.properties.form.loadFormFailed"));
@@ -152,7 +160,7 @@ export default function NewPropertyClient() {
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-gray-900">{t("dashboard.pao.properties.form.addTitle")}</h1>
             <p className="text-gray-600 text-sm mt-1">{t("dashboard.pao.properties.form.submissionIntro")}</p>
-            {!loading && !failed && (
+            {!loading && !failed && dailyLimit !== null && submissionsToday !== null && (
               <p className="text-gray-500 text-sm mt-1">
                 {t("dashboard.pao.properties.form.dailyQuota", { count: submissionsToday, limit: dailyLimit })}
               </p>
@@ -173,9 +181,13 @@ export default function NewPropertyClient() {
               ))}
             </CardContent>
           </Card>
-        ) : submissionsToday >= dailyLimit ? (
+        ) : dailyLimit !== null && submissionsToday !== null && submissionsToday >= dailyLimit ? (
             <Card className="border-amber-200 bg-amber-50"><CardContent className="p-5 text-sm text-amber-900">{t("dashboard.pao.properties.form.dailyLimit", { limit: dailyLimit })}</CardContent></Card>
-          ) : <PaoPropertyForm
+          ) : <>
+            {dailyLimit === null && !loading && !failed ? (
+              <Card className="border-blue-200 bg-blue-50"><CardContent className="p-4 text-sm text-blue-900">{t("dashboard.pao.properties.form.dailyQuotaUnavailable")}</CardContent></Card>
+            ) : null}
+            <PaoPropertyForm
             values={values}
             onChange={setValues}
             onSubmit={handleSubmit}
@@ -188,7 +200,8 @@ export default function NewPropertyClient() {
             canSubmit={canSubmit}
             submissionIssues={submissionIssues}
             evidenceContent={<PaoCaptureEvidence photos={photos} onPhotosChange={setPhotos} video={video} onVideoChange={setVideo} duration={videoDuration} onDurationChange={setVideoDuration} gps={gps} onGpsChange={setGps} />}
-          />}
+            />
+          </>}
       </div>
     </DashboardLayout>
   );

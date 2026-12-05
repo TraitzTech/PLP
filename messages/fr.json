@@ -1026,6 +1026,7 @@
       "addTitle": "Ajouter un bien",
       "submissionIntro": "Renseignez toutes les informations du bien et ajoutez des preuves prises sur place. Toute nouvelle annonce est soumise à l'assurance qualité.",
       "dailyLimit": "Vous avez atteint la limite de {limit} biens soumis aujourd'hui. Vous pourrez en soumettre à nouveau demain.",
+      "dailyQuotaUnavailable": "Votre quota quotidien n'a pas pu être chargé. Vous pouvez continuer ; le serveur vérifiera la limite lors de l'envoi.",
       "dailyQuota": "Soumissions quotidiennes de biens : {count} sur {limit} utilisées.",
       "submit": "Ajouter le bien",
       "submitting": "Ajout en cours...",

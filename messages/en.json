@@ -1026,6 +1026,7 @@
       "addTitle": "Add Property",
       "submissionIntro": "Capture complete property details and on-site evidence. New submissions await Quality Assurance.",
       "dailyLimit": "You have reached the limit of {limit} property submissions for today. You can submit again tomorrow.",
+      "dailyQuotaUnavailable": "Your daily quota could not be loaded. You can continue; the server will check the limit when you submit.",
       "dailyQuota": "Daily property submissions: {count} of {limit} used.",
       "submit": "Add Property",
       "submitting": "Adding...",
