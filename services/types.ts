@@ -256,8 +256,9 @@ export type PropertyTypeNotFoundResponse = { status: "error"; message: "Property
 // Listings (aligned with OpenAPI)
 export interface Listing {
   id: number;
-  agent_id: number;
+  agent_id: number | null;
   pao_id?: number | null;
+  landlord_id?: number | null;
   property_type_id: number;
   title: string;
   slug: string;
@@ -314,6 +315,9 @@ export interface Listing {
   images?: ListingImage[];
   videos?: ListingVideo[];
   property_type?: PropertyType;
+  agent?: Agent | null;
+  pao?: Pao | null;
+  landlord?: Landlord | null;
   is_saved?: boolean;
   saved_at?: string | null;
 }
@@ -407,7 +411,9 @@ export interface AdminProperty {
   facilities: Facility[];
   images: ListingImage[];
   id: number;
-  agent_id: number;
+  agent_id: number | null;
+  pao_id?: number | null;
+  landlord_id?: number | null;
   property_type_id: number;
   title: string;
   slug: string;
@@ -427,12 +433,9 @@ export interface AdminProperty {
   deleted_at: string | null;
   created_at: string;
   updated_at: string;
-  agent?: {
-    user: any;
-    id: number;
-    name: string;
-    email: string;
-  };
+  agent?: Agent | null;
+  pao?: Pao | null;
+  landlord?: Landlord | null;
   property_type?: PropertyType;
   
   // Purpose flags

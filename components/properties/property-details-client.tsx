@@ -155,6 +155,12 @@ export function PropertyDetailsClient({ property, similarProperties, reviews: in
   const agent = property?.agent;
   const agentId = Number(property?.agent_id ?? agent?.id ?? 0) || null;
   const agentUserId = Number(agent?.user?.id ?? 0) || null;
+  const isPaoListing = Boolean(property?.pao_id);
+  const listingOriginLabel = isPaoListing
+    ? language === 'fr' ? "Soumis par un agent d'acquisition PLP (PAO)" : 'Submitted by a PLP Property Acquisition Officer (PAO)'
+    : agentId
+      ? language === 'fr' ? 'Annonce publiée par un agent immobilier' : 'Listing submitted by an agent'
+      : language === 'fr' ? "Source de l'annonce indisponible" : 'Listing source unavailable';
   const canViewAgent = Boolean(property?.can_view_agent);
   const hasUnlockedAgent = canViewAgent || agentUnlockedOverride || Boolean(agentAccessStatus?.has_paid_access);
 
@@ -838,6 +844,9 @@ export function PropertyDetailsClient({ property, similarProperties, reviews: in
             <h1 className="text-3xl font-bold text-gray-900 mb-2">
               {property.title}
             </h1>
+            <p className="text-sm text-gray-600 mb-2">
+              {listingOriginLabel}
+            </p>
             <div className="flex items-center gap-2 mb-3 flex-wrap">
               {getPropertyPurposeBadges(property).map((badge, index) => (
                 <Badge key={index} className="bg-plp-purple text-white">

@@ -322,7 +322,7 @@ export default function AdminPropertiesPage() {
                             </td>
                             <td className="px-6 py-4 font-medium text-sm">{property.title}</td>
                             <td className="px-6 py-4 text-sm">
-                              {property.agent?.user.name || "N/A"}
+                              {property.agent?.user?.name || "N/A"}
                             </td>
                             <td className="px-6 py-4 text-sm">{property.location}</td>
                             <td className="px-6 py-4 text-sm font-semibold">{property.price} XAF</td>

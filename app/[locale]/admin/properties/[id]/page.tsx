@@ -510,25 +510,55 @@ export default function AdminPropertyDetailsPage() {
             </CardContent>
           </Card>
 
-          {/* Agent Info */}
+          {/* Listing source and owner */}
           <Card>
             <CardHeader>
-              <CardTitle>Agent Information</CardTitle>
+              <CardTitle>Listing Source</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
+              <div>
+                <p className="text-sm text-muted-foreground">Submitted by</p>
+                <p className="text-lg font-semibold">
+                  {property.pao_id ? "PAO" : property.agent_id ? "Agent" : "Unknown"}
+                </p>
+              </div>
+              {property.pao && (
+                <>
+                  <div>
+                    <p className="text-sm text-muted-foreground">PAO Name</p>
+                    <p className="text-lg font-semibold">{property.pao.user?.name || "Property Acquisition Officer"}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">PAO Staff Code</p>
+                    <p className="text-sm font-medium">{property.pao.staff_code}</p>
+                  </div>
+                </>
+              )}
               {property.agent && (
                 <>
                   <div>
                     <p className="text-sm text-muted-foreground">Agent Name</p>
-                    <p className="text-lg font-semibold">{property.agent.user.name}</p>
+                    <p className="text-lg font-semibold">{property.agent.user?.name || "Agent"}</p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Agent Email</p>
-                    <p className="text-sm font-medium break-all">{property.agent.user.email}</p>
+                    <p className="text-sm font-medium break-all">{property.agent.user?.email || "Not provided"}</p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Agent Phone</p>
-                    <p className="text-sm font-medium">{property.agent.user.phone || "Not provided"}</p>
+                    <p className="text-sm font-medium">{property.agent.user?.phone || "Not provided"}</p>
+                  </div>
+                </>
+              )}
+              {property.landlord && (
+                <>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Landlord</p>
+                    <p className="text-lg font-semibold">{property.landlord.name}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Landlord Phone</p>
+                    <p className="text-sm font-medium">{property.landlord.phone || "Not provided"}</p>
                   </div>
                 </>
               )}
