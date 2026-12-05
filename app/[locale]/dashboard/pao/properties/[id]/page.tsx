@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -9,7 +9,7 @@ import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, AlertTriangle, ImagePlus, Upload, User, Phone, Camera } from "lucide-react";
+import { ArrowLeft, AlertTriangle, ImagePlus, User, Phone, Camera } from "lucide-react";
 import { paoService } from "@/services/paoService";
 import { propertyTypeService } from "@/services/propertyTypeService";
 import type { Landlord, PaoProperty, PropertyType } from "@/services/types";
@@ -27,7 +27,8 @@ import {
   formatDate,
   formatXAF,
 } from "@/components/dashboard/pao/pao-ui";
-import { resolveListingImageObjectSrc } from "@/lib/listingMedia";
+import { resolveListingImageObjectSrc, resolveListingVideoObjectSrc } from "@/lib/listingMedia";
+import { PaoCaptureEvidence } from "@/components/dashboard/pao/pao-capture-evidence";
 
 function normalizePropertyTypes(response: unknown): PropertyType[] {
   if (Array.isArray(response)) return response as PropertyType[];
@@ -43,8 +44,6 @@ export default function PaoPropertyDetailPage() {
   const rawId = params?.id;
   const propertyId = Array.isArray(rawId) ? rawId[0] : rawId;
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
   const [property, setProperty] = useState<PaoProperty | null>(null);
   const [values, setValues] = useState<PaoPropertyFormValues>(emptyPropertyFormValues);
   const [landlords, setLandlords] = useState<Landlord[]>([]);
@@ -52,8 +51,9 @@ export default function PaoPropertyDetailPage() {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [uploading, setUploading] = useState(false);
+  const [replacementPhotos, setReplacementPhotos] = useState<File[]>([]);
+  const [replacementVideo, setReplacementVideo] = useState<File | null>(null);
+  const [replacementVideoDuration, setReplacementVideoDuration] = useState(0);
   const [savingAvailability, setSavingAvailability] = useState(false);
 
   const loadAll = useCallback(async () => {
@@ -99,13 +99,37 @@ export default function PaoPropertyDetailPage() {
       return;
     }
 
+    if (replacementPhotos.length > 0 && (replacementPhotos.length < 3 || replacementPhotos.length > 5)) {
+      toast.error(t("dashboard.pao.properties.form.photosRequired"));
+      return;
+    }
+    if (replacementVideo && (replacementVideoDuration < 10 || replacementVideoDuration > 45)) {
+      toast.error(t("dashboard.pao.properties.form.videoRequired"));
+      return;
+    }
+
     const wasNeedingCorrection = property?.verification_status === "needs_correction";
 
     setSaving(true);
     try {
-      const updated = await paoService.updateProperty(propertyId, result.payload);
+      const updatePayload = {
+        ...result.payload,
+        ...(replacementPhotos.length > 0 ? {
+          photos: replacementPhotos,
+          photo_capture_times: replacementPhotos.map((photo) => new Date(photo.lastModified).toISOString()),
+        } : {}),
+        ...(replacementVideo ? {
+          live_video: replacementVideo,
+          live_video_duration: replacementVideoDuration,
+          live_video_capture_method: "camera" as const,
+        } : {}),
+      };
+      const updated = await paoService.updateProperty(propertyId, updatePayload);
       setProperty(updated);
       setValues(propertyToFormValues(updated));
+      setReplacementPhotos([]);
+      setReplacementVideo(null);
+      setReplacementVideoDuration(0);
       toast.success(
         wasNeedingCorrection
           ? t("dashboard.pao.properties.form.resubmitted")
@@ -116,30 +140,6 @@ export default function PaoPropertyDetailPage() {
       toast.error(error?.message || t("dashboard.pao.properties.form.updateFailed"));
     } finally {
       setSaving(false);
-    }
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSelectedFiles(Array.from(e.target.files ?? []));
-  };
-
-  const handleUpload = async () => {
-    if (!propertyId || selectedFiles.length === 0 || uploading) return;
-
-    setUploading(true);
-    try {
-      await paoService.uploadPropertyImages(propertyId, selectedFiles);
-      toast.success(t("dashboard.pao.properties.form.photosUploaded", { count: selectedFiles.length }));
-      setSelectedFiles([]);
-      if (fileInputRef.current) fileInputRef.current.value = "";
-      // Refresh so the new photos show up in the grid.
-      const refreshed = await paoService.getProperty(propertyId);
-      setProperty(refreshed);
-    } catch (error: any) {
-      console.error("Error uploading property images:", error);
-      toast.error(error?.message || t("dashboard.pao.properties.form.uploadFailed"));
-    } finally {
-      setUploading(false);
     }
   };
 
@@ -213,6 +213,43 @@ export default function PaoPropertyDetailPage() {
                         t("dashboard.pao.properties.form.correctionHelp")}
                     </p>
                   </div>
+                </CardContent>
+              </Card>
+            ) : null}
+
+            {property.verification_status === "needs_correction" ? (
+              <Card className="border-plp-purple/20">
+                <CardHeader>
+                  <CardTitle>{t("dashboard.pao.properties.form.correctionEditTitle")}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <PaoPropertyForm
+                    values={values}
+                    onChange={setValues}
+                    onSubmit={handleSubmit}
+                    landlords={landlords}
+                    propertyTypes={propertyTypes}
+                    submitting={saving}
+                    submitLabel={t("dashboard.pao.properties.form.resubmit")}
+                    submittingLabel={t("dashboard.pao.properties.form.resubmitting")}
+                    onCancel={() => router.back()}
+                    evidenceContent={(
+                      <div className="space-y-3">
+                        <p className="text-sm text-gray-600">{t("dashboard.pao.properties.form.correctionEditHelp")}</p>
+                        <PaoCaptureEvidence
+                          photos={replacementPhotos}
+                          onPhotosChange={setReplacementPhotos}
+                          video={replacementVideo}
+                          onVideoChange={setReplacementVideo}
+                          duration={replacementVideoDuration}
+                          onDurationChange={setReplacementVideoDuration}
+                          gps={null}
+                          onGpsChange={() => undefined}
+                          showGps={false}
+                        />
+                      </div>
+                    )}
+                  />
                 </CardContent>
               </Card>
             ) : null}
@@ -321,7 +358,7 @@ export default function PaoPropertyDetailPage() {
                   </p>
                 )}
 
-                <p className="border-t pt-3 text-xs text-gray-500">{t("dashboard.pao.properties.form.evidenceLocked")}</p>
+                <p className="border-t pt-3 text-xs text-gray-500">{property.verification_status === "needs_correction" ? t("dashboard.pao.properties.form.correctionPhotosHelp") : t("dashboard.pao.properties.form.evidenceLocked")}</p>
               </CardContent>
             </Card>
 
@@ -329,12 +366,16 @@ export default function PaoPropertyDetailPage() {
               <Card>
                 <CardHeader><CardTitle>{t("dashboard.pao.properties.form.liveVideo")}</CardTitle></CardHeader>
                 <CardContent className="space-y-2">
-                  {property.videos.map((video) => (
-                    <div key={video.id} className="rounded-lg border p-3 text-sm">
-                      <p>{video.duration_seconds ? `${video.duration_seconds}s` : t("dashboard.pao.properties.form.video")} · {video.capture_method === "camera" ? t("dashboard.pao.properties.form.videoCapturedOnSite") : t("dashboard.pao.properties.form.videoSubmitted")}</p>
-                    </div>
-                  ))}
-                  <p className="text-xs text-gray-500">{t("dashboard.pao.properties.form.evidenceReadOnly")}</p>
+                  {property.videos.map((video) => {
+                    const src = resolveListingVideoObjectSrc(video);
+                    return (
+                      <div key={video.id} className="space-y-2 rounded-lg border p-3 text-sm">
+                        <p>{video.duration_seconds ? `${video.duration_seconds}s` : t("dashboard.pao.properties.form.video")} · {video.capture_method === "camera" ? t("dashboard.pao.properties.form.videoCapturedOnSite") : t("dashboard.pao.properties.form.videoSubmitted")}</p>
+                        {src ? <video controls playsInline preload="metadata" className="w-full max-h-80 rounded-lg bg-black" src={src}>{t("dashboard.pao.properties.form.videoPlaybackUnsupported")}</video> : <p className="text-sm text-amber-700">{t("dashboard.pao.properties.form.videoUnavailable")}</p>}
+                      </div>
+                    );
+                  })}
+                  <p className="text-xs text-gray-500">{property.verification_status === "needs_correction" ? t("dashboard.pao.properties.form.correctionVideoHelp") : t("dashboard.pao.properties.form.evidenceReadOnly")}</p>
                 </CardContent>
               </Card>
             ) : null}

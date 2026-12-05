@@ -131,6 +131,16 @@ export const paoService = {
   },
 
   async updateProperty(id: string | number, payload: Partial<PaoPropertyRequest>): Promise<PaoProperty> {
+    if ((payload.photos?.length ?? 0) > 0 || payload.live_video) {
+      const formData = createFormData({ ...payload, _method: "PUT" });
+      const { data } = await apiClient.post<{ status: string; data: PaoProperty }>(
+        `/pao/properties/${id}`,
+        formData,
+        { headers: { "Content-Type": "multipart/form-data" } }
+      );
+      return data.data;
+    }
+
     const { data } = await apiClient.put<{ status: string; data: PaoProperty }>(
       `/pao/properties/${id}`,
       payload

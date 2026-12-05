@@ -484,10 +484,29 @@ export default function PaoVerificationQueuePage() {
                   </Alert>
                 )}
 
-                {selectedProperty.videos?.map((video) => {
-                  const src = resolveListingVideoObjectSrc(video);
-                  return src ? <video key={video.id} controls playsInline className="w-full max-h-80 rounded-lg border bg-black" src={src} /> : null;
-                })}
+                <section className="space-y-3" aria-label="Recorded property video">
+                  <h3 className="font-semibold">Recorded property video</h3>
+                  {selectedProperty.videos?.length ? selectedProperty.videos.map((video) => {
+                    const src = resolveListingVideoObjectSrc(video);
+                    return (
+                      <div key={video.id} className="space-y-1">
+                        <p className="text-xs text-muted-foreground">
+                          {video.capture_method === "camera" ? "Captured live on site" : "Submitted video"}
+                          {video.duration_seconds ? ` · ${video.duration_seconds}s` : ""}
+                        </p>
+                        {src ? (
+                          <video controls playsInline preload="metadata" className="w-full max-h-80 rounded-lg border bg-black" src={src}>
+                            Your browser cannot play this video.
+                          </video>
+                        ) : (
+                          <Alert>
+                            <AlertDescription>The video file could not be loaded.</AlertDescription>
+                          </Alert>
+                        )}
+                      </div>
+                    );
+                  }) : <Alert><AlertDescription>No video was submitted with this property.</AlertDescription></Alert>}
+                </section>
 
                 {/* Property details */}
                 <div>

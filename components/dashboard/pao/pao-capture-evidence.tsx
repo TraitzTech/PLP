@@ -17,6 +17,8 @@ export function PaoCaptureEvidence({
   onDurationChange,
   gps,
   onGpsChange,
+  showPhotos = true,
+  showGps = true,
 }: {
   photos: File[];
   onPhotosChange: (files: File[]) => void;
@@ -26,6 +28,8 @@ export function PaoCaptureEvidence({
   onDurationChange: (seconds: number) => void;
   gps: PaoGpsCapture | null;
   onGpsChange: (location: PaoGpsCapture) => void;
+  showPhotos?: boolean;
+  showGps?: boolean;
 }) {
   const t = useTranslations();
   const streamRef = useRef<MediaStream | null>(null);
@@ -78,10 +82,10 @@ export function PaoCaptureEvidence({
   };
 
   useEffect(() => {
-    captureLocation();
+    if (showGps) captureLocation();
     // Capture the property coordinates as soon as the form is opened.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [showGps]);
 
   const startRecording = async () => {
     try {
@@ -125,17 +129,21 @@ export function PaoCaptureEvidence({
     <Card>
       <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Camera className="h-5 w-5" />{t("dashboard.pao.properties.evidence.title")}</CardTitle></CardHeader>
       <CardContent className="space-y-5">
-        <div className="space-y-2">
-          <label htmlFor="pao-photos" className="text-sm font-medium">{t("dashboard.pao.properties.evidence.photos")}</label>
-          <input id="pao-photos" type="file" accept="image/*" capture="environment" multiple onChange={onPhotoSelection} className="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-purple-50 file:px-4 file:py-2 file:font-medium file:text-plp-purple" />
-          <p className="text-xs text-gray-500">{t("dashboard.pao.properties.evidence.photoCount", { count: photos.length })}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button type="button" variant="outline" onClick={captureLocation} disabled={gettingLocation}>
-            <MapPin className="mr-2 h-4 w-4" />{gettingLocation ? t("dashboard.pao.properties.evidence.capturingGps") : gps ? t("dashboard.pao.properties.evidence.refreshGps") : t("dashboard.pao.properties.evidence.captureGps")}
-          </Button>
-          {gps && <span className="text-xs text-emerald-700">{t("dashboard.pao.properties.evidence.gpsAccuracy", { accuracy: Math.round(gps.accuracy) })}</span>}
-        </div>
+        {showPhotos ? (
+          <div className="space-y-2">
+            <label htmlFor="pao-photos" className="text-sm font-medium">{t("dashboard.pao.properties.evidence.photos")}</label>
+            <input id="pao-photos" type="file" accept="image/*" capture="environment" multiple onChange={onPhotoSelection} className="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-purple-50 file:px-4 file:py-2 file:font-medium file:text-plp-purple" />
+            <p className="text-xs text-gray-500">{t("dashboard.pao.properties.evidence.photoCount", { count: photos.length })}</p>
+          </div>
+        ) : null}
+        {showGps ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <Button type="button" variant="outline" onClick={captureLocation} disabled={gettingLocation}>
+              <MapPin className="mr-2 h-4 w-4" />{gettingLocation ? t("dashboard.pao.properties.evidence.capturingGps") : gps ? t("dashboard.pao.properties.evidence.refreshGps") : t("dashboard.pao.properties.evidence.captureGps")}
+            </Button>
+            {gps && <span className="text-xs text-emerald-700">{t("dashboard.pao.properties.evidence.gpsAccuracy", { accuracy: Math.round(gps.accuracy) })}</span>}
+          </div>
+        ) : null}
         <div className="space-y-2">
           <p className="text-sm font-medium">{t("dashboard.pao.properties.evidence.video")}</p>
           <div className="flex flex-wrap items-center gap-3">
