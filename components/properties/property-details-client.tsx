@@ -551,15 +551,30 @@ export function PropertyDetailsClient({ property, similarProperties, reviews: in
     if (!digits) return null;
 
     // Cameroon local numbers are commonly stored as 9 digits; prepend country code.
-    if (digits.length === 9) {
-      return `237${digits}`;
+    const normalized = digits.length === 9
+      ? `237${digits}`
+      : digits.startsWith('00')
+        ? digits.slice(2)
+        : digits;
+
+    return normalized.length >= 8 && normalized.length <= 15 ? normalized : null;
+  };
+
+  const handleContactAdminWhatsapp = () => {
+    const adminPhone = normalizeWhatsappPhone(publicSettings?.support_whatsapp_phone);
+    if (!adminPhone) {
+      toast.error(language === 'fr'
+        ? "Le numéro WhatsApp de l'administration est indisponible."
+        : 'The admin WhatsApp number is unavailable. Please contact support.');
+      return;
     }
 
-    if (digits.startsWith('00')) {
-      return digits.slice(2);
-    }
+    const location = [property?.location, property?.city].filter(Boolean).join(', ');
+    const message = language === 'fr'
+      ? `Bonjour, je suis intéressé(e) par le bien "${property?.title || 'Bien immobilier'}"${location ? ` à ${location}` : ''}. Pourriez-vous m'aider ?`
+      : `Hello, I'm interested in "${property?.title || 'this property'}"${location ? ` in ${location}` : ''}. Could you please assist me?`;
 
-    return digits;
+    window.location.href = `https://wa.me/${adminPhone}?text=${encodeURIComponent(message)}`;
   };
 
   const redirectToAgentWhatsapp = (bookingData: any) => {
@@ -2098,11 +2113,17 @@ export function PropertyDetailsClient({ property, similarProperties, reviews: in
               <Button
                 variant="outline"
                 className="w-full h-10 font-semibold"
-                onClick={hasUnlockedAgent || !isAuthenticated || currentUserType !== 'customer' ? handleContactAgent : handleUnlockAgent}
+                onClick={isPaoListing
+                  ? handleContactAdminWhatsapp
+                  : hasUnlockedAgent || !isAuthenticated || currentUserType !== 'customer'
+                    ? handleContactAgent
+                    : handleUnlockAgent}
                 disabled={unlockingAgent}
               >
                 <MessageSquare className="w-4 h-4 mr-2" />
-                {unlockingAgent
+                {isPaoListing
+                  ? language === 'fr' ? "Contacter l'administration sur WhatsApp" : 'Contact Admin on WhatsApp'
+                  : unlockingAgent
                   ? 'Processing...'
                   : isAuthenticated && currentUserType === 'customer' && !hasUnlockedAgent && agentAccessStatus?.has_booking
                     ? `Pay ${new Intl.NumberFormat('fr-CM', { style: 'currency', currency: platformFeeCurrency || 'XAF', minimumFractionDigits: 0 }).format(platformFeeXaf || 0)} & Contact Agent`
