@@ -4,6 +4,7 @@ import type {
   Landlord,
   LandlordRequest,
   PaoProperty,
+  PaoDailyPropertyLimit,
   PaoPropertyRequest,
   PaoTask,
   PaoTaskRequest,
@@ -89,6 +90,13 @@ export const paoService = {
   },
 
   // ---- Properties ----
+  async getDailyPropertyLimit(): Promise<PaoDailyPropertyLimit> {
+    const { data } = await apiClient.get<{ status: string; data: PaoDailyPropertyLimit }>(
+      "/pao/properties/daily-limit"
+    );
+    return data.data;
+  },
+
   async getProperties(params?: { verification_status?: string }): Promise<PaoProperty[]> {
     const { data } = await apiClient.get<{ status: string; data: PaoProperty[] }>(
       "/pao/properties",

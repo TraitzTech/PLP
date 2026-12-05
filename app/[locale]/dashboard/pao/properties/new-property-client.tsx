@@ -20,7 +20,6 @@ import {
 } from "@/components/dashboard/pao/pao-property-form";
 import { PaoErrorState } from "@/components/dashboard/pao/pao-ui";
 import { PaoCaptureEvidence, type PaoGpsCapture } from "@/components/dashboard/pao/pao-capture-evidence";
-import type { PaoProperty } from "@/services/types";
 
 /** The property-types endpoint has returned both a bare array and a wrapped object historically. */
 function normalizePropertyTypes(response: unknown): PropertyType[] {
@@ -50,6 +49,7 @@ export default function NewPropertyClient() {
   const [videoDuration, setVideoDuration] = useState(0);
   const [gps, setGps] = useState<PaoGpsCapture | null>(null);
   const [submissionsToday, setSubmissionsToday] = useState(0);
+  const [dailyLimit, setDailyLimit] = useState(3);
 
   const propertyValidation = buildPropertyPayload(values);
   const submissionIssues: string[] = [];
@@ -64,15 +64,15 @@ export default function NewPropertyClient() {
     setLoading(true);
     setFailed(false);
     try {
-      const [landlordList, typeResponse, paoProperties] = await Promise.all([
+      const [landlordList, typeResponse, dailySubmissionLimit] = await Promise.all([
         paoService.getLandlords(),
         propertyTypeService.getAllPropertyTypes(),
-        paoService.getProperties().catch(() => [] as PaoProperty[]),
+        paoService.getDailyPropertyLimit(),
       ]);
       setLandlords(Array.isArray(landlordList) ? landlordList : []);
       setPropertyTypes(normalizePropertyTypes(typeResponse));
-      const today = new Date().toDateString();
-      setSubmissionsToday(paoProperties.filter((property) => property.created_at && new Date(property.created_at).toDateString() === today).length);
+      setSubmissionsToday(dailySubmissionLimit.submissions_today);
+      setDailyLimit(dailySubmissionLimit.daily_limit);
     } catch (error: any) {
       console.error("Error loading property form options:", error);
       toast.error(error?.message || t("dashboard.pao.properties.form.loadFormFailed"));
@@ -152,6 +152,11 @@ export default function NewPropertyClient() {
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-gray-900">{t("dashboard.pao.properties.form.addTitle")}</h1>
             <p className="text-gray-600 text-sm mt-1">{t("dashboard.pao.properties.form.submissionIntro")}</p>
+            {!loading && !failed && (
+              <p className="text-gray-500 text-sm mt-1">
+                {t("dashboard.pao.properties.form.dailyQuota", { count: submissionsToday, limit: dailyLimit })}
+              </p>
+            )}
           </div>
         </div>
 
@@ -168,8 +173,8 @@ export default function NewPropertyClient() {
               ))}
             </CardContent>
           </Card>
-        ) : submissionsToday >= 3 ? (
-            <Card className="border-amber-200 bg-amber-50"><CardContent className="p-5 text-sm text-amber-900">{t("dashboard.pao.properties.form.dailyLimit")}</CardContent></Card>
+        ) : submissionsToday >= dailyLimit ? (
+            <Card className="border-amber-200 bg-amber-50"><CardContent className="p-5 text-sm text-amber-900">{t("dashboard.pao.properties.form.dailyLimit", { limit: dailyLimit })}</CardContent></Card>
           ) : <PaoPropertyForm
             values={values}
             onChange={setValues}

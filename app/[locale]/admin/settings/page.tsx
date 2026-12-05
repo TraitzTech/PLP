@@ -84,6 +84,12 @@ export default function AdminSettingsPage() {
     salesEnabled: false,
   });
 
+  const [paoSettings, setPaoSettings] = useState({
+    dailyPropertyLimit: '3',
+    propertyBonusAmount: '5000',
+    verificationBonusAmount: '2000',
+  });
+
   const [paymentSettings, setPaymentSettings] = useState({
     platformFeeXaf: '1000',
     customerBookingFreeMode: true,
@@ -247,6 +253,36 @@ export default function AdminSettingsPage() {
     }
   };
 
+  const handleSavePaoSettings = async () => {
+    const dailyPropertyLimit = Number(paoSettings.dailyPropertyLimit);
+    const propertyBonusAmount = Number(paoSettings.propertyBonusAmount);
+    const verificationBonusAmount = Number(paoSettings.verificationBonusAmount);
+
+    if (
+      !Number.isInteger(dailyPropertyLimit) || dailyPropertyLimit < 0 ||
+      !Number.isInteger(propertyBonusAmount) || propertyBonusAmount < 0 ||
+      !Number.isInteger(verificationBonusAmount) || verificationBonusAmount < 0
+    ) {
+      toast.error('PAO limits and bonus amounts must be non-negative whole numbers.');
+      return;
+    }
+
+    try {
+      setSaving(true);
+      await Promise.all([
+        saveSetting('pao_property_daily_limit', dailyPropertyLimit, 'integer', 'pao', 'Maximum property submissions per PAO per day.'),
+        saveSetting('pao_property_bonus_amount', propertyBonusAmount, 'integer', 'pao', 'PAO bonus for submitting a property.'),
+        saveSetting('pao_verification_bonus_amount', verificationBonusAmount, 'integer', 'pao', 'PAO bonus for a verified property.'),
+      ]);
+
+      toast.success('PAO settings updated.');
+    } catch (error: any) {
+      toast.error(error?.message || 'Failed to save PAO settings');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleSaveLegalSettings = async () => {
     try {
       setSaving(true);
@@ -395,6 +431,13 @@ export default function AdminSettingsPage() {
           rentalsOnly: toBool(settings.launch_rentals_only, prev.rentalsOnly),
           hotelEnabled: toBool(settings.launch_hotel_enabled, prev.hotelEnabled),
           salesEnabled: toBool(settings.launch_sales_enabled, prev.salesEnabled),
+        }));
+
+        setPaoSettings((prev) => ({
+          ...prev,
+          dailyPropertyLimit: String(settings.pao_property_daily_limit ?? prev.dailyPropertyLimit),
+          propertyBonusAmount: String(settings.pao_property_bonus_amount ?? prev.propertyBonusAmount),
+          verificationBonusAmount: String(settings.pao_verification_bonus_amount ?? prev.verificationBonusAmount),
         }));
 
         setPaymentSettings((prev) => ({
@@ -550,7 +593,7 @@ export default function AdminSettingsPage() {
         </div>
 
         <Tabs defaultValue="profile" className="space-y-6">
-          <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-6">
+          <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-7">
             <TabsTrigger value="profile" className="flex h-auto w-full items-center justify-center gap-2 whitespace-normal px-2 py-2 text-center">
               <User className="w-4 h-4" />
               Profile
@@ -558,6 +601,10 @@ export default function AdminSettingsPage() {
             <TabsTrigger value="general" className="flex h-auto w-full items-center justify-center gap-2 whitespace-normal px-2 py-2 text-center">
               <Settings className="w-4 h-4" />
               General
+            </TabsTrigger>
+            <TabsTrigger value="pao" className="flex h-auto w-full items-center justify-center gap-2 whitespace-normal px-2 py-2 text-center">
+              <Users className="w-4 h-4" />
+              PAO Settings
             </TabsTrigger>
             <TabsTrigger value="payments" className="flex h-auto w-full items-center justify-center gap-2 whitespace-normal px-2 py-2 text-center">
               <DollarSign className="w-4 h-4" />
@@ -869,6 +916,59 @@ export default function AdminSettingsPage() {
               {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
               Save General Settings
             </Button>
+          </TabsContent>
+
+          <TabsContent value="pao" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Property Acquisition Officers</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-sm text-gray-600">
+                  Set the daily property submission limit and PAO submission and verification bonuses.
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="paoDailyPropertyLimit">Daily property submissions per PAO</Label>
+                    <Input
+                      id="paoDailyPropertyLimit"
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={paoSettings.dailyPropertyLimit}
+                      onChange={(e) => setPaoSettings((prev) => ({ ...prev, dailyPropertyLimit: e.target.value }))}
+                    />
+                    <p className="text-xs text-gray-500">Set to 0 to pause property submissions.</p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="paoPropertyBonusAmount">Property submission bonus (XAF)</Label>
+                    <Input
+                      id="paoPropertyBonusAmount"
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={paoSettings.propertyBonusAmount}
+                      onChange={(e) => setPaoSettings((prev) => ({ ...prev, propertyBonusAmount: e.target.value }))}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="paoVerificationBonusAmount">Property verification bonus (XAF)</Label>
+                    <Input
+                      id="paoVerificationBonusAmount"
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={paoSettings.verificationBonusAmount}
+                      onChange={(e) => setPaoSettings((prev) => ({ ...prev, verificationBonusAmount: e.target.value }))}
+                    />
+                  </div>
+                </div>
+                <Button onClick={handleSavePaoSettings} className="btn-primary" disabled={saving}>
+                  {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+                  Save PAO Settings
+                </Button>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="payments" className="space-y-6">

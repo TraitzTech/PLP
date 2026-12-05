@@ -883,6 +883,11 @@ export interface PaoProperty extends Listing {
   pao?: Pao;
 }
 
+export interface PaoDailyPropertyLimit {
+  daily_limit: number;
+  submissions_today: number;
+}
+
 export type PaoPropertyRequest = {
   landlord_id: number;
   property_type_id: number;
